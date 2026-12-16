@@ -1,0 +1,14 @@
+fnos-console-ui
+Copyright 2026 fnos-console-ui contributors
+
+本仓库的共享 CSS 层由下列两个 fnOS 控制台项目的样式表合并、抽离而来，
+两者均以 Apache License 2.0 发布：
+
+  * QwenPaw 控制台（web/src/style.css、web/src/styles/miuix.css）
+  * KimiCode 控制台（web/src/qwenpaw.css、web/src/miuix.css）
+
+共享层只保留双方一致的结构与中性几何 token；颜色与品牌调色板已全部抽离到
+各项目自己的主题文件，本仓库的 css/*.css 中不含任何颜色字面量。
+
+Miuix 风格层的几何取值（大圆角、胶囊控件、拨动开关尺寸与缓动）参考了
+compose-miuix-ui/miuix（Apache License 2.0）的设计语言，未复制其源码。

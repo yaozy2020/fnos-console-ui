@@ -1,0 +1,46 @@
+{
+  "name": "fnos-console-ui",
+  "version": "0.1.0",
+  "description": "fnOS 控制台共享 UI 层：品牌中立的骨架 CSS + Miuix 风格层与 MxSwitch 组件",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./css/base.css": "./css/base.css",
+    "./css/miuix.css": "./css/miuix.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "css",
+    "src",
+    "tokens.contract.json",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "peerDependencies": {
+    "vue": "^3.4.0"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "postcss": "^8.5.0"
+  },
+  "scripts": {
+    "check": "node tools/check.mjs"
+  },
+  "keywords": [
+    "fnos",
+    "miuix",
+    "hyperos",
+    "console",
+    "css",
+    "design-tokens"
+  ]
+}

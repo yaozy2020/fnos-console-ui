@@ -1,0 +1,56 @@
+/* demo 专用的"项目差异层"，相当于真实项目的 local-*.css：
+   共享层故意不带这些项目各自的取值（间距、图标尺寸、指标排版），由消费方自己提供。 */
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 6px 2px;
+}
+.brand-info h1 {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+/* 分区导航 */
+.section-nav { gap: 6px; padding: 12px; }
+.section-nav a { gap: 12px; min-height: 44px; padding: 0 14px; }
+.section-nav a svg { width: 19px; height: 19px; }
+@media (min-width: 769px) {
+  .rail-brand {
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 0 20px;
+    margin-bottom: 10px;
+  }
+  .rail-brand-icon { width: 36px; height: 36px; }
+  .rail-brand-name {
+    font-size: var(--fs-xl);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+}
+
+/* 按钮与卡片标题 */
+.btn-primary { color: var(--on-primary); }
+.card-title { font-size: var(--fs-xl); font-weight: 600; }
+
+/* 服务状态与运行指标 */
+#statusCardMount { gap: var(--sp-4); }
+.status-summary { gap: 6px; }
+.status-dot { width: 9px; height: 9px; margin-left: 5px; }
+.stat-value { font-size: var(--fs-2xl); }
+.stat-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-sub);
+}
