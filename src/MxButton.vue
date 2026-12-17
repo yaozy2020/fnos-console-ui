@@ -1,20 +1,22 @@
 <script setup lang="ts">
 /**
  * MxButton —— Miuix 风格按钮。
- * 变体：primary / secondary / ghost / danger；尺寸 sm / md / lg。
+ * 变体：primary / secondary / ghost / danger / danger-ghost；尺寸 xs / sm / md / lg。
  * 传 href 时渲染为链接（外观一致，保留右键/新标签页打开等原生行为）。
  * square：图标按钮，固定正方形命中区（默认 44px，可用 --mx-square-size 覆盖）。
+ * pressed：选中态（分段控件、筛选项），配合 aria-pressed 使用。
  * 触控设备上命中区不小于 44px；按压带轻微回弹。
  */
 import MxSpinner from './MxSpinner.vue'
 
 withDefaults(defineProps<{
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
-  size?: 'sm' | 'md' | 'lg'
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-ghost'
+  size?: 'xs' | 'sm' | 'md' | 'lg'
   type?: 'button' | 'submit' | 'reset'
   loading?: boolean
   block?: boolean
   square?: boolean
+  pressed?: boolean
   disabled?: boolean
   ariaLabel?: string
   href?: string
@@ -26,6 +28,7 @@ withDefaults(defineProps<{
   loading: false,
   block: false,
   square: false,
+  pressed: false,
   disabled: false,
   newWindow: false,
 })
@@ -39,12 +42,12 @@ withDefaults(defineProps<{
     :target="href && newWindow ? '_blank' : undefined"
     :rel="href && newWindow ? 'noopener noreferrer' : undefined"
     class="mx-btn"
-    :class="[`mx-btn--${variant}`, `mx-btn--${size}`, { 'is-block': block, 'is-loading': loading, 'is-square': square }]"
+    :class="[`mx-btn--${variant}`, `mx-btn--${size}`, { 'is-block': block, 'is-loading': loading, 'is-square': square, 'is-pressed': pressed }]"
     :disabled="href ? undefined : disabled || loading"
     :aria-busy="loading || undefined"
     :aria-label="ariaLabel"
   >
-    <MxSpinner v-if="loading" :size="size === 'sm' ? 14 : 16" />
+    <MxSpinner v-if="loading" :size="size === 'xs' || size === 'sm' ? 14 : 16" />
     <span class="mx-btn__content"><slot /></span>
     <span v-if="href && newWindow" class="sr-only">（在新标签页打开）</span>
   </component>
@@ -74,6 +77,13 @@ withDefaults(defineProps<{
     color var(--dur-fast) var(--ease-out),
     transform var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out);
+}
+.mx-btn--xs {
+  min-block-size: 28px;
+  gap: var(--sp-1);
+  padding-inline: 10px;
+  border-radius: var(--r-xs);
+  font-size: var(--fs-sm);
 }
 .mx-btn--sm {
   min-block-size: 32px;
@@ -117,6 +127,22 @@ withDefaults(defineProps<{
 .mx-btn--danger:hover:not(:disabled) {
   filter: brightness(0.94);
 }
+.mx-btn--danger-ghost {
+  background: transparent;
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+.mx-btn--danger-ghost:hover:not(:disabled) {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+}
+.mx-btn.is-pressed {
+  background: var(--primary-soft);
+  border-color: transparent;
+  color: var(--primary-text);
+  font-weight: 600;
+}
 .mx-btn:active:not(:disabled) {
   transform: scale(0.97);
 }
@@ -127,6 +153,8 @@ withDefaults(defineProps<{
 .mx-btn.is-block {
   display: flex;
   inline-size: 100%;
+  /* 整行按钮在极窄容器里允许换行，避免长文案把布局撑宽 */
+  white-space: normal;
 }
 .mx-btn.is-square {
   flex: none;
@@ -146,8 +174,18 @@ withDefaults(defineProps<{
 .mx-btn.is-loading .mx-btn__content {
   opacity: 0.72;
 }
+/* 窄屏与触控设备：命中区高度不小于 44px（消费方仍可用 id 规则按需收紧）。
+   不设 min-inline-size：窄容器里的小按钮会被撑宽，把同一行的标题挤成竖排。 */
+@media (max-width: 768px) {
+  .mx-btn,
+  .mx-btn--xs,
+  .mx-btn--sm {
+    min-block-size: 44px;
+  }
+}
 @media (pointer: coarse) {
   .mx-btn,
+  .mx-btn--xs,
   .mx-btn--sm {
     min-block-size: 44px;
   }

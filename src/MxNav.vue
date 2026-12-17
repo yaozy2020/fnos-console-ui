@@ -4,6 +4,8 @@
  * mode=auto：≥769px 为竖向侧栏，≤768px 为底部标签栏（miuix 风格下为悬浮胶囊），与 css/base.css 的断点一致。
  * 键盘：方向键在项间移动并选中（roving tabindex）。
  * 窄屏用 shortLabel 缩短文案；此时按钮的 accessible name 固定为完整 label。
+ * 项带 href 时渲染为 <a>（保留原生链接语义与修饰键行为）；select 事件把原始事件交给消费方，
+ * 由消费方决定是否 preventDefault（例如自己接管 hash 路由）。
  */
 import { ref } from 'vue'
 
@@ -13,6 +15,10 @@ export interface MxNavItem {
   /** 窄屏标签栏使用的短文案，缺省时复用 label */
   shortLabel?: string
   badge?: string | number
+  /** 传了就渲染为 <a href>，否则是 <button type="button"> */
+  href?: string
+  /** 透传到链接/按钮上的额外属性（例如 data-section），供消费方脚本与测试定位 */
+  attrs?: Record<string, string>
 }
 
 const props = withDefaults(defineProps<{
@@ -25,9 +31,12 @@ const props = withDefaults(defineProps<{
   mode: 'auto',
 })
 
-const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
+const emit = defineEmits<{
+  'update:modelValue': [value: string]
+  select: [id: string, event: MouseEvent | KeyboardEvent]
+}>()
 
-const links = ref<HTMLButtonElement[]>([])
+const links = ref<HTMLElement[]>([])
 
 function isActive(id: string): boolean {
   return id === props.modelValue
@@ -41,8 +50,13 @@ function name(item: MxNavItem): string {
   return item.badge === undefined ? item.label : `${item.label}（${item.badge}）`
 }
 
-function select(id: string) {
+function select(id: string, event: MouseEvent | KeyboardEvent) {
   emit('update:modelValue', id)
+  emit('select', id, event)
+}
+
+function setLink(el: unknown, index: number) {
+  if (el instanceof HTMLElement) links.value[index] = el
 }
 
 function onKeydown(event: KeyboardEvent, index: number) {
@@ -55,7 +69,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
   const next = (index + (forward ? 1 : -1) + total) % total
   const item = props.items[next]
   if (!item) return
-  select(item.id)
+  select(item.id, event)
   links.value[next]?.focus()
 }
 </script>
@@ -67,15 +81,18 @@ function onKeydown(event: KeyboardEvent, index: number) {
     </div>
     <ul class="mx-nav__list">
       <li v-for="(item, index) in items" :key="item.id" class="mx-nav__item">
-        <button
-          :ref="(el) => { if (el) links[index] = el as HTMLButtonElement }"
-          type="button"
+        <component
+          :is="item.href ? 'a' : 'button'"
+          :ref="(el: unknown) => setLink(el, index)"
+          :type="item.href ? undefined : 'button'"
+          :href="item.href"
+          v-bind="item.attrs"
           class="mx-nav__link"
           :class="{ 'is-active': isActive(item.id) }"
           :aria-current="isActive(item.id) ? 'page' : undefined"
           :aria-label="item.shortLabel ? name(item) : undefined"
           :tabindex="isTabbable(item.id, index) ? 0 : -1"
-          @click="select(item.id)"
+          @click="select(item.id, $event)"
           @keydown="onKeydown($event, index)"
         >
           <slot name="icon" :item="item" />
@@ -83,7 +100,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
           <span v-if="item.shortLabel" class="mx-nav__label mx-nav__label--short">{{ item.shortLabel }}</span>
           <span v-else class="mx-nav__label">{{ item.label }}</span>
           <span v-if="item.badge !== undefined" class="mx-nav__badge">{{ item.badge }}</span>
-        </button>
+        </component>
       </li>
     </ul>
   </nav>

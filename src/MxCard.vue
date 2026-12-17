@@ -14,7 +14,7 @@ withDefaults(defineProps<{
 
 <template>
   <component :is="as" class="mx-card">
-    <header v-if="title || desc || $slots.header || $slots.actions" class="mx-card__head">
+    <div v-if="title || desc || $slots.header || $slots.actions" class="mx-card__head">
       <div class="mx-card__titles">
         <slot name="header">
           <h2 v-if="title" class="mx-card__title">{{ title }}</h2>
@@ -24,7 +24,7 @@ withDefaults(defineProps<{
       <div v-if="$slots.actions" class="mx-card__actions">
         <slot name="actions" />
       </div>
-    </header>
+    </div>
     <div class="mx-card__body">
       <slot />
     </div>
@@ -49,6 +49,7 @@ withDefaults(defineProps<{
 }
 .mx-card__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--sp-3);

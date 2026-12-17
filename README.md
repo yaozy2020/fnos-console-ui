@@ -48,8 +48,13 @@ import './styles/local-miuix.css'       // 本项目独有结构差异
 - **提示**：轻量提示统一 `useToast().push({ message, tone, timeout, action })` + 根部挂一次 `<MxToasts />`；只有常驻进度 / 忙碌态才写项目自己的固定条。
 - **表单**：`MxField` + `MxInput` / `MxSelect`（`id` / `describedBy` 由 `MxField` 下发）；开关用 `MxSwitch`（`<button role="switch">`，`<label for>` 不生效，可见文案要自己做成可点击元素 + `aria-label`）。
 - **对话框**：`MxDialog`（焦点陷阱、Esc、背景点击、滚动锁定、关闭后归还焦点都由组件负责），不要再用原生 `<dialog>` 或自绘遮罩。
+  头部内容用 `#head` 插槽；需要自定义 `aria-labelledby` / `aria-describedby` 时传 `panel-attrs`；
+  外部按 class 断言开关状态时加 `keep-mounted`（关闭后保留 DOM、隐藏并去掉 `active` 类）。
+- **组件内部不写语义化地标元素**：卡片头与对话框头一律用 `<div>`，不要用 `<header>` / `<footer>`——
+  消费方的全局元素规则（如 `header { … }`）会污染组件内部，测试里的 `locator('header')` 也会撞上严格模式。
 - **导航**：`MxNav`（桌面侧栏 / 移动底栏与悬浮胶囊都由组件负责），消费方只提供 token 与网格落位。
 - **死规则**：迁移后按源码引用清理项目 CSS——选择器里只要有一个 class 在源码（模板 + 脚本 + 共享组件）里不出现，这条规则就必须删掉。
+  例外：`:not(.x)` 里的 class 不算（元素没有该 class 时选择器照样命中）。
 
 ## token 契约
 
@@ -72,13 +77,13 @@ Miuix 风格用 `html[data-ui-style="miuix"][data-theme="light"|"dark"]`，`colo
 | 组件 | 作用 | 关键行为 |
 | --- | --- | --- |
 | `MxSwitch` | 拨动开关 | `v-model`、`role="switch"` + `aria-checked`、键盘可达、弹簧回弹、触控命中区 44px；默认风格用基础 token，miuix 风格用 `--miuix-switch-*` |
-| `MxButton` | 按钮 / 链接按钮 | `primary/secondary/ghost/danger` × `sm/md/lg`、`loading`、`block`、`square`（图标按钮 44px 命中区）、按压回弹；传 `href`（可加 `new-window`）渲染为同外观的 `<a>` |
-| `MxCard` | 内容卡片 | 标题 / 描述 / 操作 / 页脚插槽，跟随 `--miuix-card-*` 几何 |
+| `MxButton` | 按钮 / 链接按钮 | `primary/secondary/ghost/danger/danger-ghost` × `xs/sm/md/lg`、`loading`、`block`（整行，窄容器允许换行）、`square`（图标按钮 44px 命中区）、`pressed`（分段控件选中态，配合 `aria-pressed`）、按压回弹；传 `href`（可加 `new-window`）渲染为同外观的 `<a>`；窄屏只抬命中区高度到 44px，不抬宽度（避免把同行标题挤成竖排） |
+| `MxCard` | 内容卡片 | 标题 / 描述 / 操作 / 页脚插槽，跟随 `--miuix-card-*` 几何；标题行 `flex-wrap`，放不下时操作区换行而不是挤压标题 |
 | `MxField` | 表单字段外壳 | 作用域插槽下发 `id` / `describedBy` / `invalid`，自动关联提示与错误 |
 | `MxInput` | 文本输入 | `v-model`、错误态；触控下 44px + 16px 字号（避免 iOS 聚焦缩放）；`ref.focus()` 可用 |
 | `MxSelect` | 下拉选择 | 原生 `<select>`，保留键盘与移动端系统选择器 |
-| `MxDialog` | 对话框 | 桌面居中 / 窄屏底部抽屉；焦点陷阱、Esc（`close-on-esc`）、背景点击（`close-on-backdrop`）、滚动锁定、关闭后归还焦点；初始焦点优先 `[data-mx-autofocus]`，其次跳过关闭按钮 |
-| `MxNav` | 分区导航 | ≥769px 竖向侧栏 / ≤768px 底部标签栏（miuix 下为悬浮胶囊，带安全区）；`brand` 插槽、`shortLabel` 窄屏短文案、方向键 roving tabindex、`aria-current` |
+| `MxDialog` | 对话框 | 桌面居中 / 窄屏底部抽屉；焦点陷阱（只算可见可聚焦元素）、Esc（`close-on-esc`）、背景点击（`close-on-backdrop`）、滚动锁定、关闭后归还焦点；初始焦点优先 `[data-mx-autofocus]`，其次跳过关闭按钮；`#head` 插槽自定义头部、`panel-attrs` 追加面板属性、`keep-mounted` 保留关闭后的 DOM |
+| `MxNav` | 分区导航 | ≥769px 竖向侧栏 / ≤768px 底部标签栏（miuix 下为悬浮胶囊，带安全区）；`brand` 插槽、`shortLabel` 窄屏短文案、方向键 roving tabindex、`aria-current`；条目可带 `href`（渲染为 `<a>`）与 `attrs`，`select` 事件把原始鼠标/键盘事件交给消费方（消费方自己决定是否 `preventDefault`） |
 | `MxToasts` + `useToast()` | 提示条 | 命令式 `push({ message, tone, timeout, action })`，`aria-live` 播报 |
 | `MxEmpty` | 空状态 | 图标 / 标题 / 说明 / 操作插槽；图标尺寸（28px 线性图标）由组件负责 |
 | `MxSpinner` | 载入指示 | 跟随 `currentColor`，传 `label` 时播报 |

@@ -15,13 +15,20 @@ const props = withDefaults(defineProps<{
   closeOnEsc?: boolean
   hideClose?: boolean
   ariaLabel?: string
+  /** 关闭后保留 DOM（v-show 隐藏）并带上 active 类，便于外部按 class 断言开关状态。 */
+  keepMounted?: boolean
+  /** 追加到面板上的属性（消费方需要自定义 aria-labelledby / aria-describedby 时使用）。 */
+  panelAttrs?: Record<string, string>
 }>(), {
   open: false,
   size: 'md',
   closeOnBackdrop: true,
   closeOnEsc: true,
   hideClose: false,
+  keepMounted: false,
 })
+
+defineOptions({ inheritAttrs: false })
 
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 
@@ -40,7 +47,9 @@ function focusables(): HTMLElement[] {
   if (!root) return []
   const selector =
     'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])'
-  return Array.from(root.querySelectorAll<HTMLElement>(selector))
+  return Array.from(root.querySelectorAll<HTMLElement>(selector)).filter(
+    (el) => el.getClientRects().length > 0,
+  )
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -114,7 +123,13 @@ onBeforeUnmount(() => {
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="mx-dialog" :class="`mx-dialog--${size}`">
+    <div
+      v-if="keepMounted || open"
+      v-show="open"
+      class="mx-dialog"
+      :class="[`mx-dialog--${size}`, { active: open }]"
+      v-bind="$attrs"
+    >
       <div class="mx-dialog__backdrop" @click="closeOnBackdrop && close()" />
       <div
         ref="panel"
@@ -125,12 +140,15 @@ onBeforeUnmount(() => {
         :aria-describedby="desc ? descId : undefined"
         :aria-label="title ? undefined : ariaLabel"
         tabindex="-1"
+        v-bind="panelAttrs"
       >
         <span class="mx-dialog__grabber" aria-hidden="true" />
-        <header v-if="title || !hideClose" class="mx-dialog__head">
-          <h2 v-if="title" :id="titleId" class="mx-dialog__title">{{ title }}</h2>
-          <button v-if="!hideClose" type="button" class="mx-dialog__close" aria-label="关闭" @click="close">×</button>
-        </header>
+        <div v-if="title || !hideClose || $slots.head" class="mx-dialog__head">
+          <slot name="head">
+            <h2 v-if="title" :id="titleId" class="mx-dialog__title">{{ title }}</h2>
+            <button v-if="!hideClose" type="button" class="mx-dialog__close" aria-label="关闭" @click="close">×</button>
+          </slot>
+        </div>
         <div class="mx-dialog__body">
           <p v-if="desc" :id="descId" class="mx-dialog__desc">{{ desc }}</p>
           <slot />

@@ -56,7 +56,7 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
   transition: background-color var(--dur-med) var(--ease-out), color var(--dur-med) var(--ease-out);
 }
-a, button, .btn, summary {
+a, button, summary {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
@@ -191,11 +191,6 @@ header {
   #consoleRoot > header { grid-area: 1 / 2; }
   #consoleRoot > .section-nav { grid-column: 1; grid-row: 1 / 3; position: sticky; top: var(--sp-5); min-height: calc(100vh - 2 * var(--sp-5)); }
   #consoleRoot > .main-content { grid-area: 2 / 2; }
-  .rail-brand {
-    display: flex;
-    align-items: center;
-    border-bottom: 1px solid var(--divider);
-  }
   .rail-brand-icon {
     display: inline-flex;
     align-items: center;
@@ -219,15 +214,13 @@ header {
     font-size: var(--fs-sm);
     border-radius: var(--r-xs);
   }
-  .btn-sm { min-height: 30px; padding: 0 12px; border-radius: var(--r-xs); }
-  .btn-xs { min-height: 28px; padding: 0 10px; border-radius: var(--r-xs); }
   .btn-outline { box-shadow: var(--control-shadow); }
   .select-btn { box-shadow: var(--control-shadow); }
   [data-mobile-panel] { grid-column: 1 / -1; }
 }
 
 /* 4. 按钮体系 */
-button, .btn {
+button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -247,16 +240,8 @@ button, .btn {
     box-shadow var(--dur-fast) var(--ease-out),
     transform var(--dur-fast) var(--ease-out);
 }
-button:active, .btn:active { transform: scale(0.98); }
+button:active { transform: scale(0.98); }
 
-.btn-primary {
-  background: var(--primary);
-  box-shadow: none;
-}
-.btn-primary:hover:not(:disabled) {
-  background: var(--primary-hover);
-  box-shadow: none;
-}
 .btn-outline {
   background: var(--card-bg);
   border-color: var(--card-border);
@@ -267,40 +252,11 @@ button:active, .btn:active { transform: scale(0.98); }
   color: var(--text-main);
   border-color: var(--primary-border);
 }
-.btn-secondary {
-  background: var(--token-bg);
-  border-color: var(--card-border);
-  color: var(--text-main);
-}
-.btn-secondary:hover:not(:disabled) { background: var(--card-hover); border-color: var(--primary-border); }
-.btn-danger {
-  background: var(--danger-bg);
-  color: var(--danger-text);
-  border-color: var(--danger-border);
-  box-shadow: none;
-}
-.btn-danger:hover:not(:disabled) { background: var(--danger); color: var(--on-danger); border-color: var(--danger); }
-.btn-danger-ghost {
-  background: transparent;
-  border-color: var(--danger-border);
-  color: var(--danger-text);
-}
-.btn-danger-ghost:hover:not(:disabled) { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
-
-.btn-sm { min-height: 32px; padding: 0 13px; font-size: var(--fs-sm); border-radius: var(--r-xs); }
 /* 次级行内操作:鼠标目标不低于 28px */
-.btn-xs {
-  min-height: 28px;
-  padding: 0 10px;
-  gap: var(--sp-1);
-  font-size: var(--fs-sm);
-  border-radius: var(--r-xs);
-}
-.btn-block { width: 100%; }
 /* 禁用态必须一眼可辨(评审 E 项:分页按钮状态失效)
    pointer-events:none 会让 title 提示永不显示 —— 而 degraded 态恰恰靠 title
    告知"为什么不能点",所以改用 cursor + opacity 表达禁用 */
-button:disabled, .btn:disabled {
+button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -367,36 +323,7 @@ html[data-mobile-section] [data-mobile-panel]:not(#version) { scroll-margin-top:
   min-width: 0;
   box-shadow: var(--card-highlight), var(--card-shadow);
 }
-.card-title {
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--text-main);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2);
-}
-.card-title h2 { margin: 0; font-size: inherit; font-weight: inherit; }
-.card-title-left {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-width: 0;
-}
-.card-title-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-}
 /* 卡片标题图标:主色点缀，增强层次与辨识度 */
-.card-title-left > svg {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  color: var(--primary-text);
-}
 /* MxCard 标题插槽的「图标 + 文字」写法：两个消费方共用，图标尺寸由共享层统一 */
 .card-heading {
   display: flex;
@@ -410,12 +337,6 @@ html[data-mobile-section] [data-mobile-panel]:not(#version) { scroll-margin-top:
   flex: none;
   inline-size: 20px;
   block-size: 20px;
-}
-.title-meta {
-  font-family: var(--mono);
-  font-size: var(--fs-xs);
-  font-weight: 400;
-  color: var(--text-muted);
 }
 .card-body {
   display: flex;
@@ -449,8 +370,7 @@ html[data-mobile-section] [data-mobile-panel]:not(#version) { scroll-margin-top:
   #configurationFields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); }
   .settings-group:nth-child(2) { padding-inline-start: var(--sp-6); border-left: 1px solid var(--divider); }
   .settings-group:last-child { grid-column: 1 / -1; padding-top: var(--sp-5); border-top: 1px solid var(--divider); }
-  .settings-group .btn-block { width: auto; }
-}
+  }
 @media (max-width: 1149px) {
   .settings-group + .settings-group { border-top: 1px solid var(--divider); padding-top: var(--sp-4); }
 }
@@ -506,15 +426,6 @@ html[data-mobile-section] [data-mobile-panel]:not(#version) { scroll-margin-top:
 #authorized-dirs > .info-row {
   padding-bottom: var(--sp-1);
   border-bottom: 0;
-}
-.version-link {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
 }
 .row-inline {
   display: flex;
@@ -612,20 +523,6 @@ html[data-mobile-section] [data-mobile-panel]:not(#version) { scroll-margin-top:
 }
 .overview-tools { display: flex; align-items: center; }
 #overviewTitle { flex-shrink: 0; }
-.icon-button {
-  min-width: 30px;
-  padding: 0 6px;
-  border-radius: var(--r-xs);
-  background: transparent;
-  border-color: transparent;
-  color: var(--text-muted);
-  box-shadow: none;
-}
-.icon-button:hover:not(:disabled) {
-  background: var(--nav-hover-bg);
-  border-color: transparent;
-  color: var(--text-main);
-}
 .version-field { display: grid; min-width: 0; gap: var(--sp-1); }
 .version-field .release-trigger { min-height: 44px; text-align: left; }
 .release-trigger:disabled { color: var(--text-muted); cursor: default; }
@@ -858,13 +755,6 @@ html[data-mobile-section] [data-mobile-panel]:not(#version) { scroll-margin-top:
 
 /* 10. 日志阅读器:独立滚动窗口，移动端填满剩余视口 */
 .terminal-card { gap: var(--sp-3); }
-.terminal-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--sp-3);
-}
 .terminal-controls {
   display: flex;
   flex-wrap: wrap;
@@ -1024,44 +914,6 @@ html[data-theme="light"] .terminal-body { box-shadow: none; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* 12. Modal:置顶展开 */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--overlay);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: var(--sp-5);
-  padding-top: calc(40px + env(safe-area-inset-top, 0px));
-  z-index: 99999;
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-  overflow-y: auto;
-  transition: opacity var(--dur-med) var(--ease-out), visibility var(--dur-med) var(--ease-out);
-}
-.modal-overlay.active { opacity: 1; pointer-events: auto; visibility: visible; transition-property: opacity; }
-.modal-box {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--r-lg);
-  width: 100%;
-  max-width: 440px;
-  padding: var(--sp-6);
-  box-shadow: var(--shadow-modal);
-  margin-top: var(--sp-5);
-  transform: translateY(-10px);
-  transition: transform var(--dur-med) var(--ease-out);
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-}
-.modal-overlay.active .modal-box { transform: translateY(0); }
 .modal-header {
   display: flex;
   align-items: center;
@@ -1111,27 +963,6 @@ html[data-theme="light"] .terminal-body { box-shadow: none; }
 .modal-actions button { flex: 1; min-height: 40px; justify-content: center; font-size: var(--fs-md); }
 
 /* 关于:原生 dialog 提供焦点约束、Esc 关闭与触发者焦点恢复 */
-.about-dialog {
-  width: min(640px, calc(100vw - 32px));
-  max-height: calc(100vh - 48px);
-  margin: auto;
-  padding: var(--sp-6);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-  border: 1px solid var(--card-border);
-  border-radius: var(--r-lg);
-  background: var(--card-bg);
-  color: var(--text-main);
-  box-shadow: var(--shadow-modal);
-}
-.about-dialog::backdrop {
-  background: var(--overlay);
-  overscroll-behavior: contain;
-}
-.reset-password-dialog { max-width: 440px; }
-.reset-password-dialog form { display: grid; gap: var(--sp-4); text-align: start; }
-.reset-password-dialog::backdrop { overflow: hidden; }
 .about-title-row {
   display: flex;
   align-items: flex-start;
@@ -1144,13 +975,6 @@ html[data-theme="light"] .terminal-body { box-shadow: none; }
   align-items: center;
   gap: var(--sp-2) var(--sp-3);
   min-width: 0;
-}
-.about-close-btn {
-  flex-shrink: 0;
-  min-width: 34px;
-  min-height: 34px;
-  padding: 0;
-  justify-content: center;
 }
 .about-header h2 { font-size: var(--fs-2xl); }
 .about-version {
@@ -1252,13 +1076,7 @@ html[data-theme="light"] .terminal-body { box-shadow: none; }
   transform: rotate(-135deg);
 }
 .faq details p { padding: 0 0 var(--sp-3); color: var(--text-sub); font-size: var(--fs-sm); line-height: 1.7; }
-.about-actions { display: flex; justify-content: flex-end; margin-top: var(--sp-4); }
 /* 升级终端弹窗 */
-#upgradeModal .modal-box {
-  max-width: 680px;
-  width: 95%;
-  padding: var(--sp-5);
-}
 /* 安装步骤条:绿色勾选已完成,橙色标出当前步,灰色表示待执行 */
 .install-steps {
   display: grid;
@@ -1405,7 +1223,6 @@ button:focus, a:focus, input:focus, summary:focus, [tabindex]:focus {
   @media (prefers-reduced-motion: reduce) {
     [data-mobile-panel] { animation: none; }
   }
-  .rail-brand { display: none; }
   .section-nav a {
     flex-direction: column;
     justify-content: center;
@@ -1471,14 +1288,6 @@ button:focus, a:focus, input:focus, summary:focus, [tabindex]:focus {
     box-shadow: none;
     color: var(--text-sub);
   }
-  .icon-button {
-    min-width: 44px;
-    border-radius: var(--r-sm);
-    border-color: transparent;
-    background: transparent;
-    color: var(--text-muted);
-    box-shadow: none;
-  }
   #taskCenterButton { font-size: 0; white-space: nowrap; }
   #taskCenterButton::after { content: attr(data-short-label); font-size: var(--fs-sm); }
   #btnWebConsole { gap: 4px; width: auto; min-width: 66px; padding-left: 12px; padding-right: 12px; font-size: var(--fs-sm); font-weight: 500; white-space: nowrap; border-radius: var(--r-sm); }
@@ -1500,29 +1309,15 @@ button:focus, a:focus, input:focus, summary:focus, [tabindex]:focus {
     border-radius: var(--r-sm);
     box-shadow: none;
   }
-  .card .btn-danger-ghost {
-    background: transparent;
-    border-color: var(--danger-border);
-    border-radius: var(--r-sm);
-  }
-  .card .btn-primary { border-radius: var(--r-sm); }
-  .card .btn-xs { border-radius: var(--r-sm); }
-  #configurationFields .btn-xs, #version .card-title button { min-height: 44px; }
   #configurationFields .log-level-btn { padding-inline: 8px; }
-  .card .icon-button { border-color: transparent; background: transparent; border-radius: var(--r-sm); }
-  .modal-box, .about-dialog { border-radius: var(--r-lg); }
   .overview-installer { padding: var(--sp-3); }
   .installer-actions button { width: 100%; }
   .service-actions button { flex: 1 1 0; padding-inline: 6px; }
   .service-details summary, #overview .service-actions button, #overviewInstallButton, #refreshDashboardBtn, #version > .card-actions button { min-height: 44px; }
   #version .version-picker { gap: var(--sp-3); }
-  .about-dialog { padding: 18px; }
   .about-links { grid-template-columns: minmax(0, 1fr); }
   .terminal-card { padding: 10px 10px; gap: 6px; }
-  .card-actions button, .card-actions .btn { flex: 1 1 auto; }
-  .terminal-header { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
-  .terminal-header .card-title { font-size: var(--fs-md); }
-  .terminal-header .card-title-left > svg { width: 15px; height: 15px; }
+  .card-actions button { flex: 1 1 auto; }
   .log-source-bar { padding: 0; gap: 6px; }
   .log-file-name { display: none; }
   .log-header-actions { gap: 8px; }
@@ -1549,11 +1344,8 @@ button:focus, a:focus, input:focus, summary:focus, [tabindex]:focus {
     box-shadow: none;
   }
   .history-item { min-height: 44px; }
-  .modal-overlay { padding: var(--sp-3); padding-top: calc(24px + env(safe-area-inset-top, 0px)); }
-  .modal-box { padding: 18px; }
-  #upgradeModal .modal-box { width: 100%; max-width: 100%; }
   .upgrade-terminal-body { height: clamp(160px, 28vh, 220px); }
-  button:not([hidden]), .btn { min-height: 44px; min-width: 44px; }
+  button:not([hidden]) { min-height: 44px; min-width: 44px; }
 }
 
 .web-entry-overlay {
@@ -1594,10 +1386,8 @@ html.upgrade-modal-open, html.upgrade-modal-open body { overflow: hidden; }
 }
 
 @media (max-width: 260px) {
-  .card-title { align-items: flex-start; flex-direction: column; }
-  .card-title-left { width: 100%; min-width: 0; overflow-wrap: anywhere; }
   .stat-label { overflow-wrap: anywhere; }
-  .card-title-actions, .overview-tools { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+  .overview-tools { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
   .service-actions button { flex-basis: 100%; }
   .card-meta { margin-left: 0; text-align: left; }
   #statusCardMount { grid-template-columns: minmax(0, 1fr); }
@@ -1623,17 +1413,9 @@ html.upgrade-modal-open, html.upgrade-modal-open body { overflow: hidden; }
   flex-wrap: wrap;
   gap: var(--sp-2);
 }
-.authorized-dir-actions .btn-xs {
-  min-height: 36px;
-}
-
 #consoleRoot, #consoleRoot > noscript { display: contents; }
 dialog:modal { overscroll-behavior: contain; }
 dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
-
-dialog.modal-overlay { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; color: inherit; }
-dialog.modal-overlay:not([open]) { display: none; }
-dialog.modal-overlay::backdrop { background: transparent; }
 
 /* 日志筛选栏与刷新旋转动效 */
 .log-filter-bar {
@@ -1706,6 +1488,5 @@ dialog.modal-overlay::backdrop { background: transparent; }
   .log-search-input { min-height: 44px; font-size: var(--fs-lg); }
   .modal-input { font-size: var(--fs-lg); }
   .terminal-controls { gap: 6px var(--sp-3); }
-  .terminal-controls .btn-sm { min-height: 44px; }
   .terminal-controls .check-label { min-height: 44px; }
 }
