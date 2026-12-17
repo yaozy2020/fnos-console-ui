@@ -1,6 +1,6 @@
 # fnos-console-ui
 
-fnOS 控制台共享 UI 层：品牌中立的**骨架 CSS** + **Miuix 风格层** + 一个带行为的组件 `MxSwitch`。
+fnOS 控制台共享 UI 层：品牌中立的**骨架 CSS** + **Miuix 风格层** + 一组 **Vue 3 组件原语**。
 
 两个控制台项目（QwenPaw、KimiCode）原先各自手搓了一份 miuix 风格适配，重复且容易漂移。
 本仓库把双方一致的骨架抽成单一来源，颜色与品牌调色板全部留在各项目自己的主题文件里。
@@ -34,7 +34,9 @@ import './styles/local-miuix.css'       // 本项目独有结构差异
 
 共享层引用但未定义的 token 全部列在 [`tokens.contract.json`](./tokens.contract.json)：
 
-- `required`（57 个）：消费方必须在**每个主题组合**里都定义；
+- `required`：消费方必须在**每个主题组合**里都定义（`npm run check` 会核对引用与契约完全一致）；
+  其中 `--on-primary` / `--on-danger` 是实心按钮上的前景色，**不要**与 `--primary-text` 混用：
+  `--primary-text` 是 `--primary-soft` 底上的文字/图标色；
 - `optional`：`--font-mono` —— 沿用既有写法，无回退且两个消费方当前都未定义，补上会改变渲染，由消费方自行决定。
 
 `npm run check` 会校验契约与 `css/*.css` 的引用保持一致（不多不少）。
@@ -42,44 +44,68 @@ import './styles/local-miuix.css'       // 本项目独有结构差异
 主题选择器约定：默认风格深色用 `:root`，默认风格浅色用 `html:not([data-ui-style="miuix"])[data-theme="light"]`，
 Miuix 风格用 `html[data-ui-style="miuix"][data-theme="light"|"dark"]`，`color-scheme` 一并写入。
 
-## MxSwitch
+## 组件
 
-只有"带行为"的部分才做成组件；纯 CSS 的开关仍保留在 `css/miuix.css` 里（`.toggle-row input[type="checkbox"]`）。
+带行为的部分做成组件，纯样式仍留在 `css/*.css`。组件样式只用主题 token，不写颜色字面量。
+
+| 组件 | 作用 | 关键行为 |
+| --- | --- | --- |
+| `MxSwitch` | 拨动开关 | `v-model`、`role="switch"` + `aria-checked`、键盘可达、弹簧回弹、触控命中区 44px；默认风格用基础 token，miuix 风格用 `--miuix-switch-*` |
+| `MxButton` | 按钮 / 链接按钮 | `primary/secondary/ghost/danger` × `sm/md/lg`、`loading`、`block`、按压回弹；传 `href`（可加 `new-window`）渲染为同外观的 `<a>` |
+| `MxCard` | 内容卡片 | 标题 / 描述 / 操作 / 页脚插槽，跟随 `--miuix-card-*` 几何 |
+| `MxField` | 表单字段外壳 | 作用域插槽下发 `id` / `describedBy` / `invalid`，自动关联提示与错误 |
+| `MxInput` | 文本输入 | `v-model`、错误态；触控下 44px + 16px 字号（避免 iOS 聚焦缩放）；`ref.focus()` 可用 |
+| `MxSelect` | 下拉选择 | 原生 `<select>`，保留键盘与移动端系统选择器 |
+| `MxDialog` | 对话框 | 桌面居中 / 窄屏底部抽屉；焦点陷阱、Esc（`close-on-esc`）、背景点击（`close-on-backdrop`）、滚动锁定、关闭后归还焦点；初始焦点优先 `[data-mx-autofocus]`，其次跳过关闭按钮 |
+| `MxNav` | 分区导航 | ≥769px 竖向侧栏 / ≤768px 底部标签栏（miuix 下为悬浮胶囊，带安全区）；`brand` 插槽、`shortLabel` 窄屏短文案、方向键 roving tabindex、`aria-current` |
+| `MxToasts` + `useToast()` | 提示条 | 命令式 `push({ message, tone, timeout, action })`，`aria-live` 播报 |
+| `MxEmpty` | 空状态 | 图标 / 标题 / 说明 / 操作插槽 |
+| `MxSpinner` | 载入指示 | 跟随 `currentColor`，传 `label` 时播报 |
 
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { MxSwitch } from 'fnos-console-ui'
+import { MxField, MxInput, MxSwitch } from 'fnos-console-ui'
 
+const port = ref('8080')
 const autostart = ref(false)
 </script>
 
 <template>
-  <label class="toggle-row">
-    <span>开机自启</span>
-    <MxSwitch v-model="autostart" aria-label="开机自启" />
-  </label>
+  <MxField label="端口" hint="留空则自动分配">
+    <template #default="{ id, describedBy }">
+      <MxInput v-model="port" :id="id" :described-by="describedBy" inputmode="numeric" />
+    </template>
+  </MxField>
+  <MxSwitch v-model="autostart" aria-label="开机自启" />
 </template>
 ```
 
-- `v-model` 双向绑定；`role="switch"` + `aria-checked`，键盘可达；
-- 弹簧回弹：滑块用带过冲的缓动曲线（`cubic-bezier(0.34, 1.56, 0.64, 1)`），按压时拉伸；
-- `prefers-reduced-motion` 下动效收敛到 0.01ms；
-- 颜色走 `--miuix-switch-off` / `--miuix-switch-knob` / `--miuix-switch-knob-shadow` / `--primary`，缺失时有中性兜底。
+交互契约（所有组件共同遵守）：
+
+- 触控设备（`pointer: coarse`）命中区不小于 44px，视觉尺寸不变；
+- 焦点可见：`:focus-visible` 用 `--primary` 描边；
+- 键盘可达：开关 Space/Enter、导航方向键、对话框 Tab 陷阱 + Esc；
+- 动效统一走 `--dur-fast` / `--dur-med` + `--ease-out`，`prefers-reduced-motion` 下收敛；
+- 移动端安全区：底部导航与抽屉使用 `env(safe-area-inset-*)`。
 
 ## 自检
 
 ```bash
 npm install
-npm run check
+npm run check      # 五条不变量
+npm run typecheck  # vue-tsc --noEmit（组件自身）
 ```
 
-`tools/check.mjs` 守卫四条不变量：
+`tools/check.mjs` 守卫五条不变量：
 
-1. `css/*.css` 不含颜色字面量（`url(data:...)` 里的图标除外）；
-2. `!important` 只允许出现在 `[hidden]` 与 `@media (prefers-reduced-motion)` 里;
-3. `css/miuix.css` 的每条规则都以 `html[data-ui-style="miuix"]` 门控;
-4. token 契约与共享层引用完全一致。
+1. `css/*.css` 与 `src/*.vue` 的样式不含颜色字面量（`url(data:...)` 里的图标除外）；
+2. `!important` 只允许出现在 `css/base.css` 的 `[hidden]` 与 `@media (prefers-reduced-motion)` 里，组件样式一律不许用；
+3. `css/miuix.css` 的每条规则都以 `html[data-ui-style="miuix"]` 门控；
+4. token 契约与共享层（CSS + 组件）的引用完全一致；带兜底值的 `var(--x, fallback)` 视为组件自持，不进契约；
+5. `package.json` 的 `exports` / `files` 指向的文件真实存在。
+
+组件样式里的 `html[data-ui-style="miuix"]` 门控写法与 `css/miuix.css` 一致：默认风格与 miuix 风格共用组件，差异只体现在 token 与几何上。
 
 ## 预览
 

@@ -33,6 +33,7 @@
     "--miuix-switch-off",
     "--nav-hover-bg",
     "--on-danger",
+    "--on-primary",
     "--overlay",
     "--primary",
     "--primary-border",
