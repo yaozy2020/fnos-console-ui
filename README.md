@@ -30,6 +30,27 @@ import './styles/local-miuix.css'       // 本项目独有结构差异
 本地层必须排在共享层之后：原样式表靠"后者胜出"定胜负，把本地层整体追加到共享层之后才能保持原有层叠结果。
 `local-*.css` 里除本项目差异外，还会带上少量"原本排在它后面的共享规则"的副本，用于守住同样的相对顺序。
 
+## 标准
+
+共享层定标准，消费方只做适配。三条所有权边界：
+
+| 归谁 | 内容 | 消费方怎么用 |
+| --- | --- | --- |
+| 共享层 | 结构、几何 token（`--r-*` / `--sp-*` / `--fs-*` / `--miuix-*`）、组件与组件内部尺寸（空状态图标、图标按钮命中区、导航与对话框结构） | 只引用，不重复定义；确需覆盖时写进 `styles/local-*.css` |
+| 消费方主题 | 全部颜色与品牌调色板（`styles/theme-*.css`） | 自由 |
+| 消费方本地层 | 该项目独有的结构差异与项目几何覆盖（`styles/local-*.css`） | 自由，但不得复制共享层已有规则 |
+
+### 写法标准
+
+- **卡片**：`MxCard` + `#header` 插槽，标题写 `<h2 class="card-heading">`（图标 + 文字，图标 20px 由共享层给），不要再造项目自己的标题类。
+- **空状态**：`MxEmpty` 的图标尺寸（28px 线性图标）由组件负责，消费方不要再写 `.mx-empty__icon svg`。
+- **图标按钮**：`<MxButton square aria-label="…">`，命中区固定 44px（`--mx-square-size` 可覆盖），不要再用项目 CSS 把按钮压成方形。
+- **提示**：轻量提示统一 `useToast().push({ message, tone, timeout, action })` + 根部挂一次 `<MxToasts />`；只有常驻进度 / 忙碌态才写项目自己的固定条。
+- **表单**：`MxField` + `MxInput` / `MxSelect`（`id` / `describedBy` 由 `MxField` 下发）；开关用 `MxSwitch`（`<button role="switch">`，`<label for>` 不生效，可见文案要自己做成可点击元素 + `aria-label`）。
+- **对话框**：`MxDialog`（焦点陷阱、Esc、背景点击、滚动锁定、关闭后归还焦点都由组件负责），不要再用原生 `<dialog>` 或自绘遮罩。
+- **导航**：`MxNav`（桌面侧栏 / 移动底栏与悬浮胶囊都由组件负责），消费方只提供 token 与网格落位。
+- **死规则**：迁移后按源码引用清理项目 CSS——选择器里只要有一个 class 在源码（模板 + 脚本 + 共享组件）里不出现，这条规则就必须删掉。
+
 ## token 契约
 
 共享层引用但未定义的 token 全部列在 [`tokens.contract.json`](./tokens.contract.json)：
@@ -51,7 +72,7 @@ Miuix 风格用 `html[data-ui-style="miuix"][data-theme="light"|"dark"]`，`colo
 | 组件 | 作用 | 关键行为 |
 | --- | --- | --- |
 | `MxSwitch` | 拨动开关 | `v-model`、`role="switch"` + `aria-checked`、键盘可达、弹簧回弹、触控命中区 44px；默认风格用基础 token，miuix 风格用 `--miuix-switch-*` |
-| `MxButton` | 按钮 / 链接按钮 | `primary/secondary/ghost/danger` × `sm/md/lg`、`loading`、`block`、按压回弹；传 `href`（可加 `new-window`）渲染为同外观的 `<a>` |
+| `MxButton` | 按钮 / 链接按钮 | `primary/secondary/ghost/danger` × `sm/md/lg`、`loading`、`block`、`square`（图标按钮 44px 命中区）、按压回弹；传 `href`（可加 `new-window`）渲染为同外观的 `<a>` |
 | `MxCard` | 内容卡片 | 标题 / 描述 / 操作 / 页脚插槽，跟随 `--miuix-card-*` 几何 |
 | `MxField` | 表单字段外壳 | 作用域插槽下发 `id` / `describedBy` / `invalid`，自动关联提示与错误 |
 | `MxInput` | 文本输入 | `v-model`、错误态；触控下 44px + 16px 字号（避免 iOS 聚焦缩放）；`ref.focus()` 可用 |
@@ -59,7 +80,7 @@ Miuix 风格用 `html[data-ui-style="miuix"][data-theme="light"|"dark"]`，`colo
 | `MxDialog` | 对话框 | 桌面居中 / 窄屏底部抽屉；焦点陷阱、Esc（`close-on-esc`）、背景点击（`close-on-backdrop`）、滚动锁定、关闭后归还焦点；初始焦点优先 `[data-mx-autofocus]`，其次跳过关闭按钮 |
 | `MxNav` | 分区导航 | ≥769px 竖向侧栏 / ≤768px 底部标签栏（miuix 下为悬浮胶囊，带安全区）；`brand` 插槽、`shortLabel` 窄屏短文案、方向键 roving tabindex、`aria-current` |
 | `MxToasts` + `useToast()` | 提示条 | 命令式 `push({ message, tone, timeout, action })`，`aria-live` 播报 |
-| `MxEmpty` | 空状态 | 图标 / 标题 / 说明 / 操作插槽 |
+| `MxEmpty` | 空状态 | 图标 / 标题 / 说明 / 操作插槽；图标尺寸（28px 线性图标）由组件负责 |
 | `MxSpinner` | 载入指示 | 跟随 `currentColor`，传 `label` 时播报 |
 
 ```vue

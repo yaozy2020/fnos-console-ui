@@ -397,6 +397,20 @@ html[data-mobile-section] [data-mobile-panel]:not(#version) { scroll-margin-top:
   height: 18px;
   color: var(--primary-text);
 }
+/* MxCard 标题插槽的「图标 + 文字」写法：两个消费方共用，图标尺寸由共享层统一 */
+.card-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.card-heading svg {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+}
 .title-meta {
   font-family: var(--mono);
   font-size: var(--fs-xs);

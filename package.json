@@ -1,6 +1,6 @@
 {
   "name": "fnos-console-ui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "fnOS 控制台共享 UI 层：品牌中立的骨架 CSS + Miuix 风格层与 MxSwitch 组件",
   "license": "Apache-2.0",
   "type": "module",

@@ -52,3 +52,17 @@ withDefaults(defineProps<{
   margin-block-start: var(--sp-2);
 }
 </style>
+
+<!-- 图标尺寸归组件所有：消费方不需要再为 .mx-empty__icon svg 写规则。
+     插槽内容在消费方作用域编译，所以这条规则不能加 scoped。 -->
+<style>
+.mx-empty__icon svg {
+  inline-size: 28px;
+  block-size: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+</style>
