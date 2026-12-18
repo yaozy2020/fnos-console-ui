@@ -156,3 +156,7 @@ Chrome/Edge 111、Firefox 114、Safari 16.4。只对已知兼容问题保留局�
 ## 许可
 
 Apache-2.0，来源与归属见 [NOTICE](./NOTICE)。
+
+## console/ — QwenPaw fnOS 控制台前端
+
+`console/` 是 fpk 外壳（QwenPaw for fnOS）的管理控制台完整前端源码（Vue 3 + 骨架/Miuix 共享层），构建脚本与测试同仓。Rust 监管进程与接口见 [QwenPaw-for-fnOS](https://github.com/yaozy2020/QwenPaw-for-fnOS)。
