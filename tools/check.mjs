@@ -6,6 +6,7 @@
 //   4. 共享层（CSS + 组件）引用但未定义的 token 必须与 tokens.contract.json 完全一致（不多不少）；
 //      带兜底值的 var(--x, fallback) 视为组件自持，不进契约
 //   5. package.json 的 exports / files 指向的文件真实存在
+//   6. 组件导出面与 src/*.vue 一一对应（少导出或多导出的组件都会被发现）
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -124,6 +125,23 @@ for (const [name, target] of Object.entries(pkg.exports ?? {})) {
 }
 for (const entry of pkg.files ?? []) {
   if (!existsSync(join(root, entry))) problems.push(`package.json files: ${entry} 不存在`)
+}
+
+// 6. 组件导出面必须覆盖全部组件文件
+const indexSource = readFileSync(join(root, 'src/index.ts'), 'utf8')
+const exported = new Set(
+  [...indexSource.matchAll(/export \{ default as (\w+) \} from '\.\/([\w.]+)'/g)].map((m) => m[1]),
+)
+for (const name of componentFiles) {
+  const component = name.replace(/\.vue$/, '')
+  if (!exported.has(component)) {
+    problems.push(`src/index.ts: 组件 ${component} 没有导出`)
+  }
+}
+for (const name of exported) {
+  if (!componentFiles.includes(`${name}.vue`)) {
+    problems.push(`src/index.ts: 导出了不存在的组件 ${name}`)
+  }
 }
 
 console.log(`checked: ${CSS_FILES.join(', ')}, ${componentFiles.length} component(s)`)

@@ -87,6 +87,14 @@ Miuix 风格用 `html[data-ui-style="miuix"][data-theme="light"|"dark"]`，`colo
 | `MxToasts` + `useToast()` | 提示条 | 命令式 `push({ message, tone, timeout, action })`，`aria-live` 播报 |
 | `MxEmpty` | 空状态 | 图标 / 标题 / 说明 / 操作插槽；图标尺寸（28px 线性图标）由组件负责 |
 | `MxSpinner` | 载入指示 | 跟随 `currentColor`，传 `label` 时播报 |
+| `MxNotice` | 页面内提示条 | `info` / `warning` / `danger` 三种语气、`size="sm"` 紧凑版、`clickable` 可点击提示（配 `role="button"` 与键盘焦点）；图标与操作走插槽 |
+| `MxBadge` | 状态徽标 | `neutral` / `success` / `warning` / `danger` / `primary`；`#dot` 插槽加状态点；只表达状态，不承载点击 |
+| `MxInfoRow` | 键值信息行 | 名称 + 当前值，`hint` 补充说明；`as="button"` 时由消费方自行绑定点击 |
+| `MxSectionLabel` | 分组小标题 | 把同一张卡内的内容切成几组；只负责标题与分隔线 |
+| `MxStatusHead` | 服务状态行 | 状态点 + 状态词 + 说明；`state` 取 `running` / `stopped` / `degraded` / `uninstalled` / `unknown`，只影响取色 |
+| `MxConfirmDialog` | 确认弹窗 | 危险或不可逆操作；初始焦点落在取消键，Esc 与背景点击不关闭，确认动作由 `#confirm` 或默认按钮触发 |
+| `MxLogList` | 日志行列表 | 逐行渲染并按 `info` / `warn` / `error` / `success` 着色，`keyword` 命中片段高亮；日志获取、过滤与滚动跟随仍由消费方负责 |
+| `MxToolbar` | 页头工具条 | 标题 / 说明 / 操作区；窄屏时操作区换行，消费方不用为每个断点重写布局 |
 
 ```vue
 <script setup lang="ts">
@@ -115,21 +123,33 @@ const autostart = ref(false)
 - 动效统一走 `--dur-fast` / `--dur-med` + `--ease-out`，`prefers-reduced-motion` 下收敛；
 - 移动端安全区：底部导航与抽屉使用 `env(safe-area-inset-*)`。
 
+### 移动端紧凑尺寸
+
+窄屏下按钮的**可见高度与触控高度分开**：表面 38px（小操作 32px），命中区始终 44px。
+做法是 44px 盒高配透明边框占位（`border-block: 3px solid transparent` + `background-clip: padding-box`），
+主按钮表面因此是 38px，命中区仍是 44px。
+
+这套尺寸沿用 KimiCode-for-fnOS 1.3.0 已验证的做法。两个消费方都要用同一套规则，
+否则同一个按钮在两个应用里会差几像素。
+
 ## 自检
 
 ```bash
 npm install
-npm run check      # 五条不变量
-npm run typecheck  # vue-tsc --noEmit（组件自身）
+npm run check        # 六条不变量
+npm run typecheck    # vue-tsc --noEmit（组件自身）
+npm run build:demo   # 构建组件预览页
+npm run verify:demo  # 浏览器验证预览页的渲染与交互
 ```
 
-`tools/check.mjs` 守卫五条不变量：
+`tools/check.mjs` 守卫六条不变量：
 
 1. `css/*.css` 与 `src/*.vue` 的样式不含颜色字面量（`url(data:...)` 里的图标除外）；
 2. `!important` 只允许出现在 `css/base.css` 的 `[hidden]` 与 `@media (prefers-reduced-motion)` 里，组件样式一律不许用；
 3. `css/miuix.css` 的每条规则都以 `html[data-ui-style="miuix"]` 门控；
 4. token 契约与共享层（CSS + 组件）的引用完全一致；带兜底值的 `var(--x, fallback)` 视为组件自持，不进契约；
-5. `package.json` 的 `exports` / `files` 指向的文件真实存在。
+5. `package.json` 的 `exports` / `files` 指向的文件真实存在；
+6. `src/index.ts` 的导出面与 `src/*.vue` 一一对应——少导出或多导出都会被查出来。
 
 组件样式里的 `html[data-ui-style="miuix"]` 门控写法与 `css/miuix.css` 一致：默认风格与 miuix 风格共用组件，差异只体现在 token 与几何上。
 
@@ -137,6 +157,9 @@ npm run typecheck  # vue-tsc --noEmit（组件自身）
 
 `demo/index.html` 用中性占位调色板（`demo/theme.css`，由 `tools/gen-demo-theme.mjs` 生成）预览两层共享 CSS，
 右上角可切换深浅与风格。
+
+`demo/components.html` 是组件预览页：真实渲染每个组件，可以点开关、开弹窗、发提示条。
+`npm run build:demo` 产出到 `dist-demo/`，`npm run verify:demo` 用无头浏览器核对渲染、交互与移动端尺寸。
 
 ## 浏览器基线
 

@@ -175,7 +175,9 @@ withDefaults(defineProps<{
   opacity: 0.72;
 }
 /* 窄屏与触控设备：命中区高度不小于 44px（消费方仍可用 id 规则按需收紧）。
-   不设 min-inline-size：窄容器里的小按钮会被撑宽，把同一行的标题挤成竖排。 */
+   不设 min-inline-size：窄容器里的小按钮会被撑宽，把同一行的标题挤成竖排。
+   Miuix 风格下把可见高度与命中区分开——表面 38px（小操作 32px），命中区仍是 44px，
+   沿用 KimiCode-for-fnOS 1.3.0 已验证的移动端做法。 */
 @media (max-width: 768px) {
   .mx-btn,
   .mx-btn--xs,
@@ -188,6 +190,48 @@ withDefaults(defineProps<{
   .mx-btn--xs,
   .mx-btn--sm {
     min-block-size: 44px;
+  }
+}
+html[data-ui-style="miuix"] .mx-btn {
+  border-radius: 16px;
+}
+/* Miuix 风格：表面高度与命中区分开。
+   盒高 44px，用透明边框占位——主按钮表面 38px，小按钮表面 32px，
+   命中区始终 44px。沿用 KimiCode-for-fnOS 1.3.0 已验证的移动端做法。 */
+html[data-ui-style="miuix"] .mx-btn--md,
+html[data-ui-style="miuix"] .mx-btn--lg {
+  min-block-size: 44px;
+  border-block: 3px solid transparent;
+  background-clip: padding-box;
+}
+html[data-ui-style="miuix"] .mx-btn--sm,
+html[data-ui-style="miuix"] .mx-btn--xs {
+  min-block-size: 44px;
+  border-block: 6px solid transparent;
+  background-clip: padding-box;
+}
+@media (max-width: 768px) {
+  html[data-ui-style="miuix"] .mx-btn--md,
+  html[data-ui-style="miuix"] .mx-btn--lg {
+    padding-inline: var(--sp-4);
+  }
+  html[data-ui-style="miuix"] .mx-btn--sm {
+    padding-inline: 10px;
+  }
+  html[data-ui-style="miuix"] .mx-btn--xs {
+    padding-inline: var(--sp-2);
+  }
+}
+@media (pointer: coarse) {
+  html[data-ui-style="miuix"] .mx-btn--md,
+  html[data-ui-style="miuix"] .mx-btn--lg {
+    padding-inline: var(--sp-4);
+  }
+  html[data-ui-style="miuix"] .mx-btn--sm {
+    padding-inline: 10px;
+  }
+  html[data-ui-style="miuix"] .mx-btn--xs {
+    padding-inline: var(--sp-2);
   }
 }
 @media (prefers-reduced-motion: reduce) {

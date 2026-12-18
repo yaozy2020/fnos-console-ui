@@ -1,7 +1,7 @@
 {
   "name": "fnos-console-ui",
   "version": "0.4.0",
-  "description": "fnOS 控制台共享 UI 层：品牌中立的骨架 CSS + Miuix 风格层与 MxSwitch 组件",
+  "description": "fnOS 控制台共享 UI 层：品牌中立的骨架 CSS + Miuix 风格层 + Vue 3 组件原语",
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": [
@@ -30,14 +30,18 @@
     }
   },
   "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.4",
     "postcss": "^8.5.0",
     "typescript": "~5.9.0",
+    "vite": "^6.4.6",
     "vue": "^3.5.0",
     "vue-tsc": "^3.1.0"
   },
   "scripts": {
     "check": "node tools/check.mjs",
-    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "build:demo": "vite build --config vite.config.ts",
+    "verify:demo": "node tools/verify-demo.cjs"
   },
   "keywords": [
     "fnos",
