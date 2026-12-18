@@ -80,34 +80,31 @@ test('theme: 手动选择持久化，跟随系统时清除存储', () => {
   assert.doesNotThrow(() => writeThemeMode('dark', blocked, KEYS.theme))
 })
 
-test('theme: 风格默认 default，可持久化 miuix', () => {
+test('theme: 只有 Miuix 与飞牛原生两种风格，默认 Miuix', () => {
   const storage = memoryStorage()
-  assert.equal(readUiStyle(storage, KEYS.uiStyle), 'default')
-  assert.equal(parseUiStyle('miuix'), 'miuix')
-  assert.equal(parseUiStyle('unknown'), 'default')
-
-  writeUiStyle('miuix', storage, KEYS.uiStyle)
-  assert.equal(storage.getItem(KEYS.uiStyle), 'miuix')
   assert.equal(readUiStyle(storage, KEYS.uiStyle), 'miuix')
-
-  writeUiStyle('default', storage, KEYS.uiStyle)
-  assert.equal(storage.getItem(KEYS.uiStyle), null)
-  assert.equal(readUiStyle(storage, KEYS.uiStyle), 'default')
-
-  assert.equal(readUiStyle(blocked, KEYS.uiStyle), 'default')
-  assert.doesNotThrow(() => writeUiStyle('miuix', blocked, KEYS.uiStyle))
-})
-
-test('theme: 飞牛原生风格可持久化，未知值安全回落', () => {
-  const storage = memoryStorage()
+  assert.equal(parseUiStyle('miuix'), 'miuix')
   assert.equal(parseUiStyle('fnos'), 'fnos')
+
   writeUiStyle('fnos', storage, KEYS.uiStyle)
   assert.equal(storage.getItem(KEYS.uiStyle), 'fnos')
   assert.equal(readUiStyle(storage, KEYS.uiStyle), 'fnos')
-  // 未知值回落到默认风格，不能让界面进入无样式状态
-  assert.equal(parseUiStyle('unknown'), 'default')
-  assert.equal(parseUiStyle(''), 'default')
-  assert.equal(parseUiStyle(null), 'default')
+
+  writeUiStyle('miuix', storage, KEYS.uiStyle)
+  assert.equal(readUiStyle(storage, KEYS.uiStyle), 'miuix')
+
+  assert.equal(readUiStyle(blocked, KEYS.uiStyle), 'miuix')
+  assert.doesNotThrow(() => writeUiStyle('miuix', blocked, KEYS.uiStyle))
+})
+
+test('theme: 未知风格值回落到 Miuix，不进入无样式状态', () => {
+  assert.equal(parseUiStyle('unknown'), 'miuix')
+  assert.equal(parseUiStyle('default'), 'miuix')
+  assert.equal(parseUiStyle(''), 'miuix')
+  assert.equal(parseUiStyle(null), 'miuix')
+  // 存储里留有旧版本风格值时也安全回落
+  const legacy = memoryStorage({ [KEYS.uiStyle]: 'default' })
+  assert.equal(readUiStyle(legacy, KEYS.uiStyle), 'miuix')
 })
 
 test('theme: 控制器按消费方提供的键读写，两个应用互不覆盖', () => {
@@ -117,9 +114,9 @@ test('theme: 控制器按消费方提供的键读写，两个应用互不覆盖'
   b.setThemeMode('light')
   assert.equal(a.themeMode.value, 'dark')
   assert.equal(b.themeMode.value, 'light')
-  a.setUiStyle('miuix')
-  assert.equal(a.uiStyle.value, 'miuix')
-  assert.equal(b.uiStyle.value, 'default')
+  a.setUiStyle('fnos')
+  assert.equal(a.uiStyle.value, 'fnos')
+  assert.equal(b.uiStyle.value, 'miuix')
 })
 
 test('theme: 旧键只读一次，不影响当前键', () => {

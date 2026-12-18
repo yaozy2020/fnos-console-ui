@@ -1,20 +1,20 @@
 import { computed, ref } from 'vue'
 
 /**
- * 共享主题模块：深浅色 + 风格双轨。
+ * 共享主题模块：深浅色 + 风格双轨（Miuix / 飞牛原生）。
  *
  * 消费方只提供品牌色板与风格开关，主题状态的读写由本模块负责。
  * 存储键由消费方传入，避免两个应用共用同一个键而互相覆盖。
  */
 export type Theme = 'light' | 'dark'
 export type ThemeMode = 'system' | Theme
-/** 界面风格：默认风格 / Miuix 风格 / 飞牛原生风格。 */
-export type UiStyle = 'default' | 'miuix' | 'fnos'
+/** 界面风格：Miuix（默认）/ 飞牛原生。 */
+export type UiStyle = 'miuix' | 'fnos'
 
 export interface ThemeStorageKeys {
   /** 深浅色偏好。 */
   theme: string
-  /** 风格选择（默认风格 / Miuix 风格）。 */
+  /** 风格选择（Miuix / 飞牛原生）。 */
   uiStyle: string
   /** 旧版本的深浅色键，读取时兼容、写入时不再使用。 */
   legacyTheme?: string
@@ -38,7 +38,7 @@ export function parseThemeMode(value: unknown): ThemeMode {
 }
 
 export function parseUiStyle(value: unknown): UiStyle {
-  return value === 'miuix' || value === 'fnos' ? value : 'default'
+  return value === 'fnos' ? 'fnos' : 'miuix'
 }
 
 export function readThemeMode(storage?: Pick<Storage, 'getItem'> | null, key?: string): ThemeMode {
@@ -65,11 +65,11 @@ export function writeThemeMode(
 }
 
 export function readUiStyle(storage?: Pick<Storage, 'getItem'> | null, key?: string): UiStyle {
-  if (!storage || !key) return 'default'
+  if (!storage || !key) return 'miuix'
   try {
     return parseUiStyle(storage.getItem(key))
   } catch {
-    return 'default'
+    return 'miuix'
   }
 }
 
@@ -80,8 +80,7 @@ export function writeUiStyle(
 ): void {
   if (!storage || !key) return
   try {
-    if (style === 'default') storage.removeItem(key)
-    else storage.setItem(key, style)
+    storage.setItem(key, style)
   } catch {
     /* Storage may be blocked; keep the choice in memory for this session. */
   }
@@ -154,7 +153,7 @@ export function createTheme(options: ThemeOptions = {}) {
   const systemDark = ref<boolean>(detectSystemDark(mediaQuery))
   const currentTheme = computed<Theme>(() => resolveTheme(themeMode.value, systemDark.value))
   const uiStyle = ref<UiStyle>(
-    storage ? readUiStyle(storage, keys?.uiStyle) : (options.initialStyle ?? 'default'),
+    storage ? readUiStyle(storage, keys?.uiStyle) : (options.initialStyle ?? 'miuix'),
   )
 
   function syncDocumentTheme(

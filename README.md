@@ -19,17 +19,25 @@ fnOS 控制台共享 UI 层：品牌中立的**骨架 CSS** + **Miuix 风格层*
 
 ## 引入顺序（不能改）
 
+共享层提供两套风格层，互斥使用：
+
 ```ts
-import 'fnos-console-ui/css/base.css'   // 共享骨架
-import './styles/theme-default.css'     // 品牌 token · 默认风格
-import './styles/local-base.css'        // 本项目独有结构差异
-import 'fnos-console-ui/css/miuix.css'  // Miuix 风格层
-import './styles/theme-miuix.css'       // 品牌 token · Miuix 风格（完整调色板，不依赖默认风格层）
-import './styles/local-miuix.css'       // 本项目独有结构差异
+// Miuix 风格（默认）
+import 'fnos-console-ui/css/base.css'
+import 'fnos-console-ui/css/miuix.css'
+import './styles/theme-miuix.css'
+import './styles/local-miuix.css'
 ```
 
-使用飞牛原生风格时，把风格层换成 `fnos-console-ui/css/fnos.css`，
-并加载对应的品牌 token 文件。两套风格层互斥，同一属性不会同时命中。
+```ts
+// 飞牛原生风格
+import 'fnos-console-ui/css/base.css'
+import 'fnos-console-ui/css/fnos.css'
+import './styles/theme-fnos.css'
+import './styles/local-fnos.css'
+```
+
+两套风格层互斥，同一属性不会同时命中。
 
 本地层必须排在共享层之后：原样式表靠"后者胜出"定胜负，把本地层整体追加到共享层之后才能保持原有层叠结果。
 `local-*.css` 里除本项目差异外，还会带上少量"原本排在它后面的共享规则"的副本，用于守住同样的相对顺序。
@@ -71,12 +79,9 @@ import './styles/local-miuix.css'       // 本项目独有结构差异
 
 `npm run check` 会校验契约与 `css/*.css` 的引用保持一致（不多不少）。
 
-主题选择器约定：默认风格深色用 `:root`，默认风格浅色用
-`html:not([data-ui-style="miuix"]):not([data-ui-style="fnos"])[data-theme="light"]`，
-Miuix 风格用 `html[data-ui-style="miuix"][data-theme="light"|"dark"]`，
+主题选择器约定：Miuix 风格用 `html[data-ui-style="miuix"][data-theme="light"|"dark"]`，
 飞牛原生风格用 `html[data-ui-style="fnos"][data-theme="light"|"dark"]`，`color-scheme` 一并写入。
-
-默认风格的浅色选择器要同时排除两套具名风格，否则飞牛原生风格会继承默认风格的浅色调色板。
+`data-ui-style` 缺省时按 Miuix 处理。
 
 ## 组件
 
@@ -84,7 +89,7 @@ Miuix 风格用 `html[data-ui-style="miuix"][data-theme="light"|"dark"]`，
 
 | 组件 | 作用 | 关键行为 |
 | --- | --- | --- |
-| `MxSwitch` | 拨动开关 | `v-model`、`role="switch"` + `aria-checked`、键盘可达、弹簧回弹、触控命中区 44px；默认风格用基础 token，miuix 风格用 `--miuix-switch-*` |
+| `MxSwitch` | 拨动开关 | `v-model`、`role="switch"` + `aria-checked`、键盘可达、弹簧回弹、触控命中区 44px；非 Miuix 风格用基础 token，Miuix 风格用 `--miuix-switch-*` |
 | `MxButton` | 按钮 / 链接按钮 | `primary/secondary/ghost/danger/danger-ghost` × `xs/sm/md/lg`、`loading`、`block`（整行，窄容器允许换行）、`square`（图标按钮 44px 命中区）、`pressed`（分段控件选中态，配合 `aria-pressed`）、按压回弹；传 `href`（可加 `new-window`）渲染为同外观的 `<a>`；窄屏只抬命中区高度到 44px，不抬宽度（避免把同行标题挤成竖排） |
 | `MxCard` | 内容卡片 | 标题 / 描述 / 操作 / 页脚插槽，跟随 `--miuix-card-*` 几何；标题行 `flex-wrap`，放不下时操作区换行而不是挤压标题 |
 | `MxField` | 表单字段外壳 | 作用域插槽下发 `id` / `describedBy` / `invalid`，自动关联提示与错误 |
@@ -214,7 +219,7 @@ npm run verify:demo  # 浏览器验证预览页的渲染与交互
 `test/parity-qwenpaw.test.mjs` 把共享实现与 QwenPaw 已验证的实现放在同一组输入下比对。
 抽离共享层不能改变行为，这条测试是那道闸。
 
-组件样式里的 `html[data-ui-style="miuix"]` 门控写法与 `css/miuix.css` 一致：默认风格与 miuix 风格共用组件，差异只体现在 token 与几何上。
+组件样式里的 `html[data-ui-style="miuix"]` 门控写法与 `css/miuix.css` 一致：两套风格共用组件，差异只体现在 token 与几何上。
 
 ## 预览
 

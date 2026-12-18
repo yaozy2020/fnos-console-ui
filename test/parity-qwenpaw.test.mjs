@@ -32,16 +32,17 @@ test('对照: 主题模式解析结果一致', () => {
   }
 })
 
-test('对照: 风格解析结果一致', () => {
-  for (const value of STYLE_INPUTS) {
-    assert.equal(sharedTheme.parseUiStyle(value), qTheme.parseUiStyle(value), `parseUiStyle(${String(value)})`)
-  }
+test('对照: Miuix 风格在两边解析一致', () => {
+  assert.equal(sharedTheme.parseUiStyle('miuix'), qTheme.parseUiStyle('miuix'))
 })
 
-test('对照: 共享层新增的飞牛原生风格对 QwenPaw 而言是未知值', () => {
-  // QwenPaw 尚未提供 fnos 风格，共享层读到该值时不能让既有应用行为改变
-  assert.equal(qTheme.parseUiStyle('fnos'), 'default')
+test('对照: 风格枚举是共享层的有意收敛，不再与 QwenPaw 保持一致', () => {
+  // 共享层只保留 Miuix 与飞牛原生两种风格，默认 Miuix。
+  // QwenPaw 仍认 default/ miuix 两值，接入共享层时需要迁移存量偏好。
   assert.equal(sharedTheme.parseUiStyle('fnos'), 'fnos')
+  assert.equal(sharedTheme.parseUiStyle('default'), 'miuix')
+  assert.equal(qTheme.parseUiStyle('default'), 'default')
+  assert.equal(qTheme.parseUiStyle('fnos'), 'default')
 })
 
 test('对照: 主题解析与下一切换结果一致', () => {
@@ -53,19 +54,22 @@ test('对照: 主题解析与下一切换结果一致', () => {
   }
 })
 
-test('对照: 主题与风格的读写结果一致', () => {
+test('对照: 深浅色读写结果一致', () => {
   for (const mode of ['system', 'light', 'dark']) {
-    for (const style of ['default', 'miuix']) {
-      const a = memoryStorage()
-      const b = memoryStorage()
-      sharedTheme.writeThemeMode(mode, a, 'k')
-      qTheme.writeThemeMode(mode, b)
-      assert.deepEqual(a.getItem('k'), b.getItem('qwenpaw_theme_v2'))
-      sharedTheme.writeUiStyle(style, a, 'k')
-      qTheme.writeUiStyle(style, b)
-      assert.deepEqual(a.getItem('k'), b.getItem('qwenpaw_ui_style_v1'))
-    }
+    const a = memoryStorage()
+    const b = memoryStorage()
+    sharedTheme.writeThemeMode(mode, a, 'k')
+    qTheme.writeThemeMode(mode, b)
+    assert.deepEqual(a.getItem('k'), b.getItem('qwenpaw_theme_v2'))
   }
+})
+
+test('对照: Miuix 风格落盘结果一致', () => {
+  const a = memoryStorage()
+  const b = memoryStorage()
+  sharedTheme.writeUiStyle('miuix', a, 'k')
+  qTheme.writeUiStyle('miuix', b)
+  assert.deepEqual(a.getItem('k'), b.getItem('qwenpaw_ui_style_v1'))
 })
 
 test('对照: 语言归一化与浏览器检测一致', () => {

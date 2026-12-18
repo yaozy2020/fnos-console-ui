@@ -35,7 +35,7 @@
           </svg>
           <span class="btn-label">深浅</span>
         </button>
-        <button type="button" id="styleToggleBtn" class="btn btn-secondary" aria-label="切换风格">风格：默认</button>
+        <button type="button" id="styleToggleBtn" class="btn btn-secondary" aria-label="切换风格">风格：Miuix</button>
         <a id="btnWebConsole" class="btn btn-primary" href="#overview">
           <span id="webConsoleText">打开控制台</span>
           <span id="webConsoleMobileText" aria-hidden="true">控制台</span>
@@ -161,7 +161,6 @@
     })
     const styleBtn = document.getElementById('styleToggleBtn')
     const STYLES = [
-      { id: 'default', label: '默认' },
       { id: 'miuix', label: 'Miuix' },
       { id: 'fnos', label: '飞牛原生' },
     ]
@@ -169,8 +168,7 @@
     styleBtn.addEventListener('click', () => {
       styleIndex = (styleIndex + 1) % STYLES.length
       const style = STYLES[styleIndex]
-      if (style.id === 'default') delete root.dataset.uiStyle
-      else root.dataset.uiStyle = style.id
+      root.dataset.uiStyle = style.id
       styleBtn.textContent = `风格：${style.label}`
     })
   </script>
