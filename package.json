@@ -9,6 +9,8 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./theme": "./src/theme.ts",
+    "./i18n": "./src/i18n.ts",
     "./css/base.css": "./css/base.css",
     "./css/miuix.css": "./css/miuix.css",
     "./package.json": "./package.json"
@@ -40,6 +42,7 @@
   "scripts": {
     "check": "node tools/check.mjs",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "test": "node --test \"test/*.test.mjs\"",
     "build:demo": "vite build --config vite.config.ts",
     "verify:demo": "node tools/verify-demo.cjs"
   },

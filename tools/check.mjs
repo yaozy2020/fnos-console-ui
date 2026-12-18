@@ -7,6 +7,7 @@
 //      带兜底值的 var(--x, fallback) 视为组件自持，不进契约
 //   5. package.json 的 exports / files 指向的文件真实存在
 //   6. 组件导出面与 src/*.vue 一一对应（少导出或多导出的组件都会被发现）
+//   7. 两个消费方的词典键必须完全对齐（否则某个语言会漏掉文案）
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -141,6 +142,28 @@ for (const name of componentFiles) {
 for (const name of exported) {
   if (!componentFiles.includes(`${name}.vue`)) {
     problems.push(`src/index.ts: 导出了不存在的组件 ${name}`)
+  }
+}
+
+// 7. 词典键对齐：两个语言的键必须一一对应
+//    共享层本身不带业务文案，这条针对消费方接入时提供的词典。
+const DICT_FILES = ['src/locales/zh-CN.ts', 'src/locales/en.ts']
+const dictFiles = DICT_FILES.filter((rel) => existsSync(join(root, rel)))
+if (dictFiles.length === 2) {
+  const keySets = dictFiles.map((rel) => {
+    const source = readFileSync(join(root, rel), 'utf8')
+    return new Set([...source.matchAll(/^\s*"([^"]+)":\s*"/gm)].map((m) => m[1]))
+  })
+  const [first, ...rest] = keySets
+  for (const [index, other] of rest.entries()) {
+    const missing = [...first].filter((key) => !other.has(key))
+    const extra = [...other].filter((key) => !first.has(key))
+    if (missing.length) {
+      problems.push(`${DICT_FILES[index + 1]}: 缺少 ${missing.length} 个键（${missing.slice(0, 3).join(', ')}）`)
+    }
+    if (extra.length) {
+      problems.push(`${DICT_FILES[index + 1]}: 多出 ${extra.length} 个键（${extra.slice(0, 3).join(', ')}）`)
+    }
   }
 }
 

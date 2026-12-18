@@ -24,5 +24,31 @@ export { default as MxStatusHead } from './MxStatusHead.vue'
 export { default as MxSwitch } from './MxSwitch.vue'
 export { default as MxToasts } from './MxToasts.vue'
 export { default as MxToolbar } from './MxToolbar.vue'
+export { createTheme } from './theme'
+export type {
+  Theme,
+  ThemeController,
+  ThemeMode,
+  ThemeOptions,
+  ThemeStorageKeys,
+  UiStyle,
+} from './theme'
+export {
+  createI18n,
+  detectBrowserLocale,
+  formatMessage,
+  normalizeLocale,
+  readLocaleMode,
+  readStoredLocale,
+  resolveInitialLocale,
+  writeStoredLocale,
+} from './i18n'
+export type {
+  I18nController,
+  Locale,
+  LocaleMode,
+  LocaleOptions,
+  MessageDictionary,
+} from './i18n'
 export { useToast } from './toast'
 export type { MxToast, MxToastAction, MxToastInput, MxToastTone } from './toast'

@@ -132,24 +132,79 @@ const autostart = ref(false)
 这套尺寸沿用 KimiCode-for-fnOS 1.3.0 已验证的做法。两个消费方都要用同一套规则，
 否则同一个按钮在两个应用里会差几像素。
 
+## 主题与多语言
+
+共享层提供两个模块，词典和品牌色板仍由消费方负责。
+
+### `fnos-console-ui/theme`
+
+深浅色 + 风格双轨。消费方在应用入口建一次控制器，之后读状态、调操作。
+
+```ts
+import { createTheme } from 'fnos-console-ui/theme'
+
+const theme = createTheme({
+  keys: { theme: 'myapp.theme', uiStyle: 'myapp.style' },
+  themeColor: (value, style) => (style === 'miuix' ? '#131315' : '#141518'),
+})
+
+theme.setThemeMode('dark')
+theme.setUiStyle('miuix')
+```
+
+- 存储键由消费方传入，两个应用不会互相覆盖。
+- `system` 模式跟随系统实时变化；页头开关在当前解析结果上直接翻转，不经过 `system`。
+- 旧版本键只读一次，不影响当前键。
+
+### `fnos-console-ui/i18n`
+
+```ts
+import { createI18n } from 'fnos-console-ui/i18n'
+
+const i18n = createI18n({
+  storageKey: 'myapp.locale',
+  dictionaries: { 'zh-CN': zhCN, en },
+  backendCodes: { service_started: 'backend.service_started' },
+})
+
+i18n.t('nav.overview')
+i18n.localizeBackendMessage('service_started', 'fallback')
+```
+
+- 键缺失时回退到首选语言；完全缺失的键返回键本身，不抛错。
+- `backendCodes` 把后端错误码映射到文案键，未登记的码返回调用方给的兜底文案。
+
+### 与 miuix-vue 的关系
+
+[YuKongA/miuix-vue](https://github.com/YuKongA/miuix-vue) 是同生态的 Vue 3 Miuix 组件库，
+token 体系、动效曲线和组件命名可以参考。本仓库面向 fnOS 应用场景，不引入该库的运行时依赖：
+框架保持零依赖，颜色 token 由消费方提供，动效统一走 `--dur-fast` / `--dur-med` + `--ease-out`。
+该库使用 `motion-v` 实现物理弹簧动画，若后续需要更接近原生 Miuix 的手感，
+可单独评估是否引入，而不是现在就把依赖带进来。
+
 ## 自检
 
 ```bash
 npm install
-npm run check        # 六条不变量
-npm run typecheck    # vue-tsc --noEmit（组件自身）
+npm run check        # 七条不变量
+npm run typecheck    # vue-tsc --noEmit（组件与模块自身）
+npm test             # 单元测试 + 与 QwenPaw 现有实现的行为对照
 npm run build:demo   # 构建组件预览页
 npm run verify:demo  # 浏览器验证预览页的渲染与交互
 ```
 
-`tools/check.mjs` 守卫六条不变量：
+`tools/check.mjs` 守卫七条不变量：
 
 1. `css/*.css` 与 `src/*.vue` 的样式不含颜色字面量（`url(data:...)` 里的图标除外）；
 2. `!important` 只允许出现在 `css/base.css` 的 `[hidden]` 与 `@media (prefers-reduced-motion)` 里，组件样式一律不许用；
 3. `css/miuix.css` 的每条规则都以 `html[data-ui-style="miuix"]` 门控；
 4. token 契约与共享层（CSS + 组件）的引用完全一致；带兜底值的 `var(--x, fallback)` 视为组件自持，不进契约；
 5. `package.json` 的 `exports` / `files` 指向的文件真实存在；
-6. `src/index.ts` 的导出面与 `src/*.vue` 一一对应——少导出或多导出都会被查出来。
+6. `src/index.ts` 的导出面与 `src/*.vue` 一一对应——少导出或多导出都会被查出来；
+7. 两个消费方的词典键必须完全对齐，否则某个语言会漏掉文案。
+
+`test/parity-qwenpaw.test.mjs` 把共享实现与 QwenPaw 已验证的实现放在同一组输入下比对。
+抽离共享层不能改变行为，这条测试是那道闸。
 
 组件样式里的 `html[data-ui-style="miuix"]` 门控写法与 `css/miuix.css` 一致：默认风格与 miuix 风格共用组件，差异只体现在 token 与几何上。
 
