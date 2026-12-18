@@ -46,8 +46,11 @@ html[data-ui-style="fnos"] .header-actions > a {
   border-radius: var(--r-sm);
 }
 
-/* 侧栏：贴左、无圆角无阴影，选中项浅蓝底 */
-html[data-ui-style="fnos"] .section-nav {
+/* 侧栏：贴左、无圆角无阴影，选中项浅蓝底。
+   桌面端用 #consoleRoot > .section-nav 提权：消费方的桌面布局常给侧栏写死圆角，
+   只靠属性选择器压不过 ID 选择器。 */
+html[data-ui-style="fnos"] .section-nav,
+html[data-ui-style="fnos"] #consoleRoot > .section-nav {
   border-color: transparent;
   border-radius: 0;
   box-shadow: none;
