@@ -98,6 +98,18 @@ test('theme: 风格默认 default，可持久化 miuix', () => {
   assert.doesNotThrow(() => writeUiStyle('miuix', blocked, KEYS.uiStyle))
 })
 
+test('theme: 飞牛原生风格可持久化，未知值安全回落', () => {
+  const storage = memoryStorage()
+  assert.equal(parseUiStyle('fnos'), 'fnos')
+  writeUiStyle('fnos', storage, KEYS.uiStyle)
+  assert.equal(storage.getItem(KEYS.uiStyle), 'fnos')
+  assert.equal(readUiStyle(storage, KEYS.uiStyle), 'fnos')
+  // 未知值回落到默认风格，不能让界面进入无样式状态
+  assert.equal(parseUiStyle('unknown'), 'default')
+  assert.equal(parseUiStyle(''), 'default')
+  assert.equal(parseUiStyle(null), 'default')
+})
+
 test('theme: 控制器按消费方提供的键读写，两个应用互不覆盖', () => {
   const a = createTheme({ keys: { theme: 'appA.theme', uiStyle: 'appA.style' }, storage: memoryStorage() })
   const b = createTheme({ keys: { theme: 'appB.theme', uiStyle: 'appB.style' }, storage: memoryStorage() })

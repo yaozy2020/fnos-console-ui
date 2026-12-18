@@ -13,6 +13,7 @@
     "./i18n": "./src/i18n.ts",
     "./css/base.css": "./css/base.css",
     "./css/miuix.css": "./css/miuix.css",
+    "./css/fnos.css": "./css/fnos.css",
     "./package.json": "./package.json"
   },
   "files": [

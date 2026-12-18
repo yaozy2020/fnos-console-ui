@@ -38,6 +38,12 @@ test('对照: 风格解析结果一致', () => {
   }
 })
 
+test('对照: 共享层新增的飞牛原生风格对 QwenPaw 而言是未知值', () => {
+  // QwenPaw 尚未提供 fnos 风格，共享层读到该值时不能让既有应用行为改变
+  assert.equal(qTheme.parseUiStyle('fnos'), 'default')
+  assert.equal(sharedTheme.parseUiStyle('fnos'), 'fnos')
+})
+
 test('对照: 主题解析与下一切换结果一致', () => {
   for (const mode of ['system', 'light', 'dark']) {
     for (const dark of [true, false]) {

@@ -8,7 +8,8 @@ import { computed, ref } from 'vue'
  */
 export type Theme = 'light' | 'dark'
 export type ThemeMode = 'system' | Theme
-export type UiStyle = 'default' | 'miuix'
+/** 界面风格：默认风格 / Miuix 风格 / 飞牛原生风格。 */
+export type UiStyle = 'default' | 'miuix' | 'fnos'
 
 export interface ThemeStorageKeys {
   /** 深浅色偏好。 */
@@ -37,7 +38,7 @@ export function parseThemeMode(value: unknown): ThemeMode {
 }
 
 export function parseUiStyle(value: unknown): UiStyle {
-  return value === 'miuix' ? 'miuix' : 'default'
+  return value === 'miuix' || value === 'fnos' ? value : 'default'
 }
 
 export function readThemeMode(storage?: Pick<Storage, 'getItem'> | null, key?: string): ThemeMode {

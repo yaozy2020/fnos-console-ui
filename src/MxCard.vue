@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * MxCard —— 内容卡片。
- * 内边距与圆角跟随 --miuix-card-* token（桌面 22px / 移动 16px 由共享层媒体查询切换）。
+ * 内边距与圆角跟随 --card-* token（风格无关），各风格层按需覆盖。
  */
 withDefaults(defineProps<{
   title?: string
@@ -40,10 +40,10 @@ withDefaults(defineProps<{
   flex-direction: column;
   gap: var(--sp-3);
   min-inline-size: 0;
-  padding-block: var(--miuix-card-padding-block);
-  padding-inline: var(--miuix-card-padding-inline);
+  padding-block: var(--card-padding-block);
+  padding-inline: var(--card-padding-inline);
   border: 1px solid var(--card-border);
-  border-radius: var(--miuix-card-radius);
+  border-radius: var(--card-radius);
   background: var(--card-bg);
   box-shadow: var(--card-shadow-sm);
 }

@@ -8,11 +8,11 @@ html[data-ui-style="miuix"] {
   --r-sm: 14px;
   --r-md: 22px;
   --r-lg: 26px;
-  --miuix-card-radius: var(--r-md);
-  --miuix-card-padding-block: 20px;
-  --miuix-card-padding-inline: 22px;
-  --miuix-nav-radius: var(--r-md);
-  --miuix-nav-inset: 10px;
+  --card-radius: var(--r-md);
+  --card-padding-block: 20px;
+  --card-padding-inline: 22px;
+  --nav-radius: var(--r-md);
+  --nav-inset: 10px;
   --card-highlight: none;
 }
 
@@ -36,7 +36,7 @@ html[data-ui-style="miuix"] .header-actions > a {
 }
 html[data-ui-style="miuix"] .section-nav {
   border-color: transparent;
-  border-radius: var(--miuix-nav-radius);
+  border-radius: var(--nav-radius);
   gap: 4px;
   backdrop-filter: blur(25px) saturate(160%);
   -webkit-backdrop-filter: blur(25px) saturate(160%);
@@ -57,8 +57,8 @@ html[data-ui-style="miuix"] .section-nav a[aria-current="page"] {
 }
 html[data-ui-style="miuix"] .card {
   border-color: transparent;
-  border-radius: var(--miuix-card-radius);
-  padding: var(--miuix-card-padding-block) var(--miuix-card-padding-inline);
+  border-radius: var(--card-radius);
+  padding: var(--card-padding-block) var(--card-padding-inline);
   gap: 16px;
 }
 html[data-ui-style="miuix"] .info-row {
@@ -185,10 +185,10 @@ html[data-ui-style="miuix"] #toast {
 }
 @media (max-width: 768px) {
   html[data-ui-style="miuix"] {
-    --miuix-card-radius: 20px;
-    --miuix-card-padding-block: 16px;
-    --miuix-card-padding-inline: 16px;
-    --miuix-nav-radius: var(--r-full);
+    --card-radius: 20px;
+    --card-padding-block: 16px;
+    --card-padding-inline: 16px;
+    --nav-radius: var(--r-full);
   }
   html[data-ui-style="miuix"] body {
     padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
@@ -216,9 +216,9 @@ html[data-ui-style="miuix"] #toast {
   }
   /* Miuix 标志性悬浮胶囊底栏 (FloatingNavigationBar) */
   html[data-ui-style="miuix"] .section-nav {
-    left: max(var(--miuix-nav-inset), env(safe-area-inset-left, 0px));
-    right: max(var(--miuix-nav-inset), env(safe-area-inset-right, 0px));
-    bottom: calc(var(--miuix-nav-inset) + env(safe-area-inset-bottom, 0px));
+    left: max(var(--nav-inset), env(safe-area-inset-left, 0px));
+    right: max(var(--nav-inset), env(safe-area-inset-right, 0px));
+    bottom: calc(var(--nav-inset) + env(safe-area-inset-bottom, 0px));
     border: 1px solid var(--hairline);
     box-shadow: var(--shadow-pop);
   }

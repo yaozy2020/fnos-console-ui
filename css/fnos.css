@@ -1,0 +1,209 @@
+/* fnos-console-ui · fnos.css
+   飞牛原生风格层：贴合 fnOS 系统应用的观感——窄侧栏、细分隔线、小圆角、
+   高信息密度的键值列表与克制的强调色。
+   约定：只描述形状与结构，不包含品牌色；深浅差异通过主题文件提供的 token 表达。
+   选择器统一以 html[data-ui-style="fnos"] 门控；与 miuix.css 互斥，同一属性不会同时命中。
+
+   参照 fnOS 系统应用（如 SSD 助手）的实际界面：
+     · 侧栏窄且不卡片化，选中项浅蓝底 + 蓝色文字；
+     · 内容区白卡片 + 1px 细边框 + 小圆角，几乎不用阴影；
+     · 页标题加粗，右侧独立操作按钮；
+     · 状态条用浅色语义底 + 同色系图标；
+     · 列表行是"图标底板 + 名称 + 副标题 + 右侧多列键值"的高密度排布。 */
+
+html[data-ui-style="fnos"] {
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --card-radius: var(--r-md);
+  --card-padding-block: 18px;
+  --card-padding-inline: 20px;
+  --nav-radius: 0px;
+  --nav-inset: 0px;
+  --card-highlight: none;
+}
+
+/* 顶部标题栏：飞牛原生应用由系统提供标题栏，应用内标题只需加粗左对齐 */
+html[data-ui-style="fnos"] header {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0;
+}
+html[data-ui-style="fnos"] .brand-info h1 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+html[data-ui-style="fnos"] .brand-icon {
+  border-radius: var(--r-sm);
+}
+html[data-ui-style="fnos"] .header-actions > button,
+html[data-ui-style="fnos"] .header-actions > a {
+  border-radius: var(--r-sm);
+}
+
+/* 侧栏：贴左、无圆角无阴影，选中项浅蓝底 */
+html[data-ui-style="fnos"] .section-nav {
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: var(--sidebar-bg);
+  gap: 2px;
+}
+html[data-ui-style="fnos"] .section-nav a {
+  min-height: 40px;
+  padding: 0 12px;
+  font-weight: 500;
+  border-radius: var(--r-sm);
+}
+html[data-ui-style="fnos"] .section-nav a[aria-current="page"] {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  font-weight: 600;
+}
+html[data-ui-style="fnos"] .rail-brand-icon {
+  border-radius: var(--r-sm);
+  border-color: transparent;
+}
+
+/* 卡片：白底细边框小圆角，不用阴影抬升 */
+html[data-ui-style="fnos"] .card {
+  border-color: var(--card-border);
+  border-radius: var(--card-radius);
+  padding: var(--card-padding-block) var(--card-padding-inline);
+  gap: 14px;
+  box-shadow: none;
+}
+html[data-ui-style="fnos"] .card-heading {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+html[data-ui-style="fnos"] .card-heading svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+html[data-ui-style="fnos"] .card-actions {
+  gap: var(--sp-2);
+}
+
+/* 按钮：直角感的小圆角，描边为主 */
+html[data-ui-style="fnos"] button {
+  border-radius: var(--r-sm);
+  min-height: 34px;
+}
+html[data-ui-style="fnos"] .btn-outline {
+  background: var(--card-bg);
+  border-color: var(--card-border);
+  color: var(--text-sub);
+}
+html[data-ui-style="fnos"] .btn-outline:hover:not(:disabled) {
+  background: var(--card-hover);
+  border-color: var(--primary-border);
+  color: var(--text-main);
+}
+
+/* 信息行：细分隔线，右侧数值右对齐 */
+html[data-ui-style="fnos"] .info-row {
+  min-height: 44px;
+  padding: 9px 0;
+  border-bottom-color: var(--divider);
+}
+html[data-ui-style="fnos"] .info-label {
+  color: var(--text-sub);
+}
+html[data-ui-style="fnos"] .info-val {
+  color: var(--text-main);
+  font-weight: 500;
+}
+html[data-ui-style="fnos"] .section-label {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+/* 运行指标：浅底小卡，数值用等宽数字 */
+html[data-ui-style="fnos"] .stat {
+  border-color: var(--card-border);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  box-shadow: none;
+}
+html[data-ui-style="fnos"] .stat-value {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+html[data-ui-style="fnos"] .stat-label {
+  color: var(--text-muted);
+}
+
+/* 状态条：浅色语义底 + 同色系圆点 */
+html[data-ui-style="fnos"] .status-head {
+  font-size: var(--fs-xl);
+  font-weight: 600;
+}
+html[data-ui-style="fnos"] .status-head[data-state="running"] .status-dot {
+  box-shadow: 0 0 0 4px var(--success-bg);
+}
+html[data-ui-style="fnos"] .status-head[data-state="stopped"] .status-dot {
+  box-shadow: 0 0 0 4px var(--danger-bg);
+}
+html[data-ui-style="fnos"] .status-head[data-state="degraded"] .status-dot {
+  box-shadow: 0 0 0 4px var(--warning-bg);
+}
+html[data-ui-style="fnos"] .status-description {
+  color: var(--text-muted);
+}
+
+/* 徽标：小圆角浅底 */
+html[data-ui-style="fnos"] .badge {
+  border-radius: var(--r-xs);
+  font-weight: 500;
+}
+
+/* 空状态：居中浅灰文案 */
+html[data-ui-style="fnos"] .empty-title {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* 弹窗与提示条 */
+html[data-ui-style="fnos"] .modal-header {
+  border-bottom-color: var(--divider);
+}
+html[data-ui-style="fnos"] .modal-actions button {
+  border-radius: var(--r-sm);
+}
+html[data-ui-style="fnos"] #toast {
+  border-radius: var(--r-sm);
+}
+
+/* 移动端：底部标签栏保持系统原生的直角贴边，不做悬浮胶囊 */
+@media (max-width: 768px) {
+  html[data-ui-style="fnos"] {
+    --card-radius: var(--r-md);
+    --card-padding-block: 14px;
+    --card-padding-inline: 16px;
+  }
+  html[data-ui-style="fnos"] .section-nav {
+    border-radius: 0;
+    border-width: 1px 0 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--tabbar-bg);
+  }
+  html[data-ui-style="fnos"] .section-nav a {
+    border-radius: var(--r-xs);
+    min-height: 48px;
+  }
+  html[data-ui-style="fnos"] .card {
+    border-radius: var(--card-radius);
+  }
+}

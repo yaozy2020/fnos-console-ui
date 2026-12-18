@@ -37,6 +37,13 @@
   --dur-fast: 0.16s;
   --dur-med: 0.25s;
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* 风格无关的组件几何：默认风格取值，各风格层按需覆盖。
+     组件读这些 token，不读具体风格的几何，否则换风格时组件会失去几何。 */
+  --card-radius: var(--r-md);
+  --card-padding-block: var(--sp-5);
+  --card-padding-inline: var(--sp-5);
+  --nav-radius: var(--r-md);
+  --nav-inset: 0px;
   /* 服务日志的默认暗色色板；浅色主题在下方覆盖 */
 }
 
@@ -155,7 +162,7 @@ header {
   flex-direction: column;
   align-self: start;
   border: 1px solid var(--hairline);
-  border-radius: var(--r-md);
+  border-radius: var(--nav-radius);
   background: var(--sidebar-bg);
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
@@ -315,8 +322,8 @@ html[data-mobile-section] [data-mobile-panel]:not(#version) { scroll-margin-top:
 .card {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-radius: var(--r-md);
-  padding: var(--sp-5);
+  border-radius: var(--card-radius);
+  padding: var(--card-padding-block) var(--card-padding-inline);
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);

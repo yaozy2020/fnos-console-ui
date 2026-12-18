@@ -11,7 +11,8 @@ fnOS 控制台共享 UI 层：品牌中立的**骨架 CSS** + **Miuix 风格层*
 | --- | --- | --- | --- |
 | 骨架层 | `css/base.css` | 结构、控件语言、中性几何 token | 无 |
 | Miuix 风格层 | `css/miuix.css` | 几何 token 覆盖 + 结构差异（悬浮胶囊导航、大圆角无描边卡片、胶囊操作、拨动开关） | 无 |
-| 品牌 token | 消费方 `styles/theme-*.css` | 完整调色板（深/浅 × 默认/Miuix） | 有 |
+| 飞牛原生风格层 | `css/fnos.css` | 贴合 fnOS 系统应用的观感：窄侧栏、细边框小圆角卡片、高密度键值列表、无阴影抬升 | 无 |
+| 品牌 token | 消费方 `styles/theme-*.css` | 完整调色板（深/浅 × 各风格） | 有 |
 | 项目差异 | 消费方 `styles/local-*.css` | 该项目独有的结构差异 | 尽量无 |
 
 `css/*.css` 里**没有任何颜色字面量**——颜色一律来自 `var(--*)`，由消费方主题文件提供。
@@ -26,6 +27,9 @@ import 'fnos-console-ui/css/miuix.css'  // Miuix 风格层
 import './styles/theme-miuix.css'       // 品牌 token · Miuix 风格（完整调色板，不依赖默认风格层）
 import './styles/local-miuix.css'       // 本项目独有结构差异
 ```
+
+使用飞牛原生风格时，把风格层换成 `fnos-console-ui/css/fnos.css`，
+并加载对应的品牌 token 文件。两套风格层互斥，同一属性不会同时命中。
 
 本地层必须排在共享层之后：原样式表靠"后者胜出"定胜负，把本地层整体追加到共享层之后才能保持原有层叠结果。
 `local-*.css` 里除本项目差异外，还会带上少量"原本排在它后面的共享规则"的副本，用于守住同样的相对顺序。
@@ -67,8 +71,12 @@ import './styles/local-miuix.css'       // 本项目独有结构差异
 
 `npm run check` 会校验契约与 `css/*.css` 的引用保持一致（不多不少）。
 
-主题选择器约定：默认风格深色用 `:root`，默认风格浅色用 `html:not([data-ui-style="miuix"])[data-theme="light"]`，
-Miuix 风格用 `html[data-ui-style="miuix"][data-theme="light"|"dark"]`，`color-scheme` 一并写入。
+主题选择器约定：默认风格深色用 `:root`，默认风格浅色用
+`html:not([data-ui-style="miuix"]):not([data-ui-style="fnos"])[data-theme="light"]`，
+Miuix 风格用 `html[data-ui-style="miuix"][data-theme="light"|"dark"]`，
+飞牛原生风格用 `html[data-ui-style="fnos"][data-theme="light"|"dark"]`，`color-scheme` 一并写入。
+
+默认风格的浅色选择器要同时排除两套具名风格，否则飞牛原生风格会继承默认风格的浅色调色板。
 
 ## 组件
 
@@ -197,7 +205,7 @@ npm run verify:demo  # 浏览器验证预览页的渲染与交互
 
 1. `css/*.css` 与 `src/*.vue` 的样式不含颜色字面量（`url(data:...)` 里的图标除外）；
 2. `!important` 只允许出现在 `css/base.css` 的 `[hidden]` 与 `@media (prefers-reduced-motion)` 里，组件样式一律不许用；
-3. `css/miuix.css` 的每条规则都以 `html[data-ui-style="miuix"]` 门控；
+3. 风格层（`css/miuix.css`、`css/fnos.css`）的每条规则都以自己的 `html[data-ui-style="…"]` 门控；
 4. token 契约与共享层（CSS + 组件）的引用完全一致；带兜底值的 `var(--x, fallback)` 视为组件自持，不进契约；
 5. `package.json` 的 `exports` / `files` 指向的文件真实存在；
 6. `src/index.ts` 的导出面与 `src/*.vue` 一一对应——少导出或多导出都会被查出来；

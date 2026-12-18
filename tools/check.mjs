@@ -17,7 +17,12 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const problems = []
 const warnings = []
 
-const CSS_FILES = ['css/base.css', 'css/miuix.css']
+const CSS_FILES = ['css/base.css', 'css/miuix.css', 'css/fnos.css']
+/** 风格层必须整体门控在自己的 data-ui-style 上，避免两套风格同时命中。 */
+const STYLE_LAYERS = new Map([
+  ['css/miuix.css', 'miuix'],
+  ['css/fnos.css', 'fnos'],
+])
 const COMPONENT_DIR = 'src'
 const COLOR_LITERAL = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\b(?:white|black|red|blue|green|gray|grey|orange|yellow)\b/
 const IMPORTANT_ALLOWED_SELECTORS = new Set(['[hidden]'])
@@ -65,10 +70,11 @@ for (const rel of CSS_FILES) {
     }
   })
 
-  // 3. miuix 层必须整体门控
-  if (rel.endsWith('miuix.css')) {
+  // 3. 风格层必须整体门控
+  const styleName = STYLE_LAYERS.get(rel)
+  if (styleName) {
     ast.walkRules((rule) => {
-      if (!/data-ui-style="miuix"/.test(rule.selector)) {
+      if (!rule.selector.includes(`data-ui-style="${styleName}"`)) {
         problems.push(`${rel}: 规则未门控 —— ${rule.selector}`)
       }
     })
@@ -164,6 +170,30 @@ if (dictFiles.length === 2) {
     if (extra.length) {
       problems.push(`${DICT_FILES[index + 1]}: 多出 ${extra.length} 个键（${extra.slice(0, 3).join(', ')}）`)
     }
+  }
+}
+
+// 8. 两套风格层不得声明同名选择器，否则切换风格时会同时命中两套规则
+const layerSelectors = new Map()
+for (const [rel, styleName] of STYLE_LAYERS) {
+  const file = join(root, rel)
+  if (!existsSync(file)) continue
+  const ast = postcss.parse(readFileSync(file, 'utf8'), { from: rel })
+  const set = new Set()
+  ast.walkRules((rule) => {
+    for (const part of rule.selector.split(',')) {
+      const key = part.trim().replace(/\s+/g, ' ')
+      if (!key) continue
+      set.add(key)
+    }
+  })
+  layerSelectors.set(styleName, set)
+}
+const [styleA, styleB] = [...layerSelectors.keys()]
+if (styleA && styleB) {
+  const overlap = [...layerSelectors.get(styleA)].filter((s) => layerSelectors.get(styleB).has(s))
+  if (overlap.length) {
+    problems.push(`风格层 ${styleA} 与 ${styleB} 存在同名选择器（${overlap.length}）：${overlap.slice(0, 3).join(', ')}`)
   }
 }
 

@@ -114,6 +114,26 @@ const server = http.createServer((req, res) => {
     await page.waitForTimeout(200)
     await page.screenshot({ path: path.join(root, 'demo/shot-dark.png'), fullPage: false })
 
+    // 飞牛原生风格：结构差异生效，且与 Miuix 风格不同时命中
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'light'
+      document.documentElement.dataset.uiStyle = 'fnos'
+    })
+    await page.waitForTimeout(200)
+    const fnos = await page.evaluate(() => {
+      const card = document.querySelector('.mx-card')
+      const nav = document.querySelector('.mx-nav')
+      const style = (el) => (el ? getComputedStyle(el) : null)
+      return {
+        cardRadius: style(card)?.borderRadius,
+        cardShadow: style(card)?.boxShadow,
+        navRadius: style(nav)?.borderRadius,
+      }
+    })
+    console.log('fnos style', JSON.stringify(fnos))
+    assert.ok(fnos.cardRadius && fnos.cardRadius !== '22px', 'fnos card radius not applied')
+    await page.screenshot({ path: path.join(root, 'demo/shot-fnos.png'), fullPage: false })
+
     assert.deepEqual(errors, [], 'page errors')
     console.log('OK')
   } finally {

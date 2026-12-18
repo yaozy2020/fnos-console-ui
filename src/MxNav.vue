@@ -197,13 +197,13 @@ function onKeydown(event: KeyboardEvent, index: number) {
 html[data-ui-style="miuix"] .mx-nav {
   gap: 4px;
   border-color: transparent;
-  border-radius: var(--miuix-nav-radius);
+  border-radius: var(--nav-radius);
   backdrop-filter: blur(25px) saturate(160%);
   -webkit-backdrop-filter: blur(25px) saturate(160%);
 }
 html[data-ui-style="miuix"] .mx-nav__list {
   gap: 4px;
-  padding: var(--miuix-nav-padding, var(--sp-3));
+  padding: var(--nav-padding, var(--sp-3));
 }
 html[data-ui-style="miuix"] .mx-nav__link {
   min-block-size: 44px;
@@ -291,12 +291,12 @@ html[data-ui-style="miuix"] .mx-nav__link {
   /* miuix 标志性悬浮胶囊底栏 (FloatingNavigationBar) */
   html[data-ui-style="miuix"] .mx-nav--auto,
   html[data-ui-style="miuix"] .mx-nav--bar {
-    inset-inline-start: max(var(--miuix-nav-inset), env(safe-area-inset-left, 0px));
-    inset-inline-end: max(var(--miuix-nav-inset), env(safe-area-inset-right, 0px));
-    inset-block-end: calc(var(--miuix-nav-inset) + env(safe-area-inset-bottom, 0px));
-    padding: var(--miuix-nav-padding, var(--sp-1));
+    inset-inline-start: max(var(--nav-inset), env(safe-area-inset-left, 0px));
+    inset-inline-end: max(var(--nav-inset), env(safe-area-inset-right, 0px));
+    inset-block-end: calc(var(--nav-inset) + env(safe-area-inset-bottom, 0px));
+    padding: var(--nav-padding, var(--sp-1));
     border: 1px solid var(--hairline);
-    border-radius: var(--miuix-nav-radius);
+    border-radius: var(--nav-radius);
     box-shadow: var(--shadow-pop);
   }
   html[data-ui-style="miuix"] .mx-nav--auto .mx-nav__link,
@@ -304,7 +304,7 @@ html[data-ui-style="miuix"] .mx-nav__link {
     min-block-size: 52px;
     padding: 5px 2px 4px;
     gap: 4px;
-    border-radius: var(--miuix-nav-radius);
+    border-radius: var(--nav-radius);
     color: var(--text-sub);
     font-size: 12px;
     line-height: 1.2;
