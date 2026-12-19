@@ -6,14 +6,24 @@
 html[data-ui-style="miuix"] {
   --r-xs: 12px;
   --r-sm: 14px;
-  --r-md: 22px;
-  --r-lg: 26px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  /* 卡片圆角取 Miuix 官方 CardDefaults.CornerRadius = 16dp */
   --card-radius: var(--r-md);
   --card-padding-block: 20px;
   --card-padding-inline: 22px;
-  --nav-radius: var(--r-md);
-  --nav-inset: 10px;
+  --card-inset: 16px;
+  --nav-radius: var(--r-full);
+  /* 悬浮导航外留白取 FloatingNavigationBarDefaults.HorizontalOutSidePadding = 36dp */
+  --nav-inset: 36px;
   --card-highlight: none;
+  /* 密度：Miuix 留白比 fnOS 宽 */
+  --row-h: 48px;
+  --ctl-h: 40px;
+  --pad-x: 16px;
+  --pad-row: 18px;
+  --group-gap: 12px;
+  --group-inset: 12px;
 }
 
 /* Miuix 表面、布局与控件语言：无框大标题顶栏、大圆角无描边卡片、胶囊操作、拨动开关 */

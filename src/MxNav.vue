@@ -149,7 +149,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
   background: transparent;
   color: var(--text-sub);
   font: inherit;
-  font-size: var(--fs-md);
+  font-size: var(--fs-subtitle);
   font-weight: 500;
   text-align: start;
   cursor: pointer;
@@ -189,7 +189,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
   border-radius: var(--r-full);
   background: var(--primary-soft);
   color: var(--primary);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-caption);
   line-height: 1.5;
 }
 
@@ -255,7 +255,7 @@ html[data-ui-style="miuix"] .mx-nav__link {
     border-radius: 10px;
     background: transparent;
     color: var(--text-muted);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-caption);
     font-weight: 500;
     line-height: 1.25;
     text-align: center;

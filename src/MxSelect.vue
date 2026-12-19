@@ -58,7 +58,7 @@ function onChange(event: Event) {
   background: var(--card-bg);
   color: var(--text-main);
   font: inherit;
-  font-size: var(--fs-md);
+  font-size: var(--fs-subtitle);
   appearance: none;
   cursor: pointer;
   transition:

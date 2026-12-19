@@ -73,7 +73,7 @@ export interface MxLogLine {
 .mx-log__empty {
   padding: var(--sp-4);
   color: var(--text-muted);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-footnote1);
   text-align: center;
 }
 .mx-log__list {
@@ -89,7 +89,7 @@ export interface MxLogLine {
   gap: var(--sp-3);
   padding-block: 3px;
   font-family: var(--mono);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-footnote1);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }

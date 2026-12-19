@@ -19,9 +19,17 @@ html[data-ui-style="fnos"] {
   --card-radius: var(--r-md);
   --card-padding-block: 18px;
   --card-padding-inline: 20px;
-  --nav-radius: 0px;
+  --card-inset: 14px;
+  --nav-radius: var(--r-sm);
   --nav-inset: 0px;
   --card-highlight: none;
+  /* 密度：fnOS 原生更紧凑 */
+  --row-h: 40px;
+  --ctl-h: 34px;
+  --pad-x: 16px;
+  --pad-row: 14px;
+  --group-gap: 12px;
+  --group-inset: 12px;
 }
 
 /* 顶部标题栏：飞牛原生应用由系统提供标题栏，应用内标题只需加粗左对齐 */
@@ -84,7 +92,7 @@ html[data-ui-style="fnos"] .card {
   box-shadow: none;
 }
 html[data-ui-style="fnos"] .card-heading {
-  font-size: var(--fs-lg);
+  font-size: var(--fs-title4);
   font-weight: 600;
 }
 html[data-ui-style="fnos"] .card-heading svg {
@@ -126,7 +134,7 @@ html[data-ui-style="fnos"] .info-val {
 }
 html[data-ui-style="fnos"] .section-label {
   color: var(--text-muted);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-footnote1);
   font-weight: 500;
 }
 
@@ -138,7 +146,7 @@ html[data-ui-style="fnos"] .stat {
   box-shadow: none;
 }
 html[data-ui-style="fnos"] .stat-value {
-  font-size: var(--fs-lg);
+  font-size: var(--fs-title4);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -148,7 +156,7 @@ html[data-ui-style="fnos"] .stat-label {
 
 /* 状态条：浅色语义底 + 同色系圆点 */
 html[data-ui-style="fnos"] .status-head {
-  font-size: var(--fs-xl);
+  font-size: var(--fs-title3);
   font-weight: 600;
 }
 html[data-ui-style="fnos"] .status-head[data-state="running"] .status-dot {
@@ -193,6 +201,9 @@ html[data-ui-style="fnos"] #toast {
     --card-radius: var(--r-md);
     --card-padding-block: 14px;
     --card-padding-inline: 16px;
+    --row-h: var(--row-h-touch);
+    --ctl-h: var(--ctl-h-touch);
+    --pad-x: 16px;
   }
   html[data-ui-style="fnos"] .section-nav {
     border-radius: 0;

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 /**
  * MxStatusHead —— 服务状态行。状态点 + 状态词 + 说明，是概览页的头条信息。
+ *
+ * 整页只有这一个状态点，其余状态一律用标签或文字表达。
  * state 只影响状态点与状态词取色；具体文案由消费方提供。
  */
 withDefaults(defineProps<{
@@ -34,9 +36,9 @@ withDefaults(defineProps<{
 .mx-status__head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--sp-2);
   color: var(--text-main);
-  font-size: var(--fs-xl);
+  font-size: var(--fs-title3);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.3;
@@ -44,7 +46,6 @@ withDefaults(defineProps<{
 .mx-status__dot {
   inline-size: 9px;
   block-size: 9px;
-  margin-inline-start: 5px;
   border-radius: 50%;
   background: var(--text-muted);
   flex: none;
@@ -77,7 +78,7 @@ withDefaults(defineProps<{
 }
 .mx-status__desc {
   color: var(--text-sub);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-footnote1);
   line-height: 1.6;
 }
 </style>

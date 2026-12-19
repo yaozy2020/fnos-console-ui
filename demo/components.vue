@@ -74,8 +74,8 @@ function showToast() {
       </template>
     </MxToolbar>
 
-    <MxCard title="状态与徽标">
-      <MxStatusHead state="running" label="运行中" desc="共享层只提供结构与几何 token，颜色来自消费方主题。" />
+    <MxCard title="状态与徽标" icon="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18">
+      <MxStatusHead state="running" label="运行中" desc="整页只有这一个状态点，其余状态一律用标签或文字表达。" />
       <div class="demo__row">
         <MxBadge tone="success"><template #dot />运行中</MxBadge>
         <MxBadge tone="warning">等待中</MxBadge>
@@ -83,6 +83,7 @@ function showToast() {
         <MxBadge tone="primary">已就绪</MxBadge>
         <MxBadge>默认</MxBadge>
       </div>
+      <template #note>标签承载状态，不要把状态混进值里。</template>
     </MxCard>
 
     <MxCard title="按钮">
@@ -111,14 +112,18 @@ function showToast() {
       <MxNotice tone="danger">危险提示：此操作不可撤销，请先保存工作。</MxNotice>
     </MxCard>
 
-    <MxCard title="设置分组">
-      <MxSectionLabel label="服务" />
-      <MxInfoRow label="内核版本" value="2.3.1" />
-      <MxInfoRow label="运行时间" value="02:07:00" />
-      <MxInfoRow label="下载源" value="PyPI 官方源" />
+    <MxCard title="设置分组" icon="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18" desc="行的槽位顺序：图标 → 状态点 → 标题+二级说明 → 标签 → 值 → 操作">
+      <template #actions>
+        <MxButton size="sm" variant="secondary">新增</MxButton>
+      </template>
+      <MxInfoRow label="内核版本" hint="随应用分发，升级外壳时保持不变" value="2.3.1" />
+      <MxInfoRow label="下载源" hint="国内可加速" value="PyPI 官方源" tag="已适配" />
+      <MxInfoRow label="访问令牌" hint="用于本地 API 调用" tag="已配置" state="ok" />
+      <MxInfoRow label="授权目录" hint="/vol1/work/studio · 可读写" icon="M3 7a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" tag="可读写" />
       <MxSectionLabel label="开关" />
       <label class="demo__switch"><span>开机自启</span><MxSwitch v-model="autostart" aria-label="开机自启" /></label>
       <label class="demo__switch"><span>跟随应用启动</span><MxSwitch v-model="switchOn" aria-label="跟随应用启动" /></label>
+      <template #note>卡内说明用一句话交代这个分组的边界条件或影响范围。</template>
     </MxCard>
 
     <MxCard title="表单">

@@ -43,7 +43,7 @@ const describedBy = computed(() => (props.error ? errorId : props.hint ? hintId 
   min-inline-size: 0;
 }
 .mx-field__label {
-  font-size: var(--fs-sm);
+  font-size: var(--fs-footnote1);
   font-weight: 500;
   color: var(--text-sub);
 }
@@ -58,7 +58,7 @@ const describedBy = computed(() => (props.error ? errorId : props.hint ? hintId 
   min-inline-size: 0;
 }
 .mx-field__message {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-caption);
   line-height: 1.5;
   color: var(--text-muted);
 }

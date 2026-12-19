@@ -48,7 +48,7 @@ const { toasts, dismiss } = useToast()
   border-radius: var(--r-full);
   background: var(--toast-bg);
   color: var(--text-main);
-  font-size: var(--fs-md);
+  font-size: var(--fs-subtitle);
   font-weight: 500;
   box-shadow: var(--card-highlight), var(--shadow-pop);
   backdrop-filter: blur(12px);
@@ -77,12 +77,12 @@ const { toasts, dismiss } = useToast()
   background: transparent;
   color: var(--primary);
   font: inherit;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-footnote1);
   cursor: pointer;
 }
 .mx-toast__close {
   color: var(--text-muted);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-title4);
   line-height: 1;
 }
 .mx-toast__action:focus-visible,

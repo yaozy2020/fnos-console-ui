@@ -59,7 +59,7 @@ function onInput(event: Event) {
   background: var(--card-bg);
   color: var(--text-main);
   font: inherit;
-  font-size: var(--fs-md);
+  font-size: var(--fs-subtitle);
   transition:
     border-color var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out);

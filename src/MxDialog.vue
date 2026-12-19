@@ -204,7 +204,7 @@ onBeforeUnmount(() => {
   gap: var(--sp-3);
 }
 .mx-dialog__title {
-  font-size: var(--fs-xl);
+  font-size: var(--fs-title3);
   font-weight: 600;
   line-height: 1.35;
 }
@@ -216,7 +216,7 @@ onBeforeUnmount(() => {
   border-radius: var(--r-sm);
   background: transparent;
   color: var(--text-muted);
-  font-size: var(--fs-xl);
+  font-size: var(--fs-title3);
   line-height: 1;
   cursor: pointer;
 }
@@ -235,7 +235,7 @@ onBeforeUnmount(() => {
   min-inline-size: 0;
 }
 .mx-dialog__desc {
-  font-size: var(--fs-sm);
+  font-size: var(--fs-footnote1);
   line-height: 1.6;
   color: var(--text-muted);
 }

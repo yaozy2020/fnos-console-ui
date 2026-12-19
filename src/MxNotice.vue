@@ -40,12 +40,12 @@ withDefaults(defineProps<{
   border-radius: var(--r-md);
   background: var(--primary-soft);
   color: var(--text-main);
-  font-size: var(--fs-md);
+  font-size: var(--fs-subtitle);
   line-height: 1.5;
 }
 .mx-notice--sm {
   padding: var(--sp-2) var(--sp-3);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-caption);
 }
 .mx-notice--warning {
   background: var(--warning-bg);

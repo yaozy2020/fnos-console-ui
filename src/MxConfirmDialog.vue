@@ -67,7 +67,7 @@ function cancel() {
   padding-inline: var(--sp-4);
   border-radius: var(--r-md);
   font: inherit;
-  font-size: var(--fs-md);
+  font-size: var(--fs-subtitle);
   font-weight: 500;
   cursor: pointer;
   transition:

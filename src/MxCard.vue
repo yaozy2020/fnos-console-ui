@@ -1,20 +1,30 @@
 <script setup lang="ts">
 /**
- * MxCard —— 内容卡片。
- * 内边距与圆角跟随 --card-* token（风格无关），各风格层按需覆盖。
+ * MxCard —— 内容卡片。三个部件：标题行、行、卡内说明。
+ *
+ * 卡片是分组内容的外壳。标题行给出这个分组在讲什么，
+ * 卡内说明用一句话交代这个分组的边界条件或影响范围。
  */
 withDefaults(defineProps<{
   title?: string
+  /** 标题下的说明。 */
   desc?: string
+  /** 标题行图标。 */
+  icon?: string
   as?: string
 }>(), {
   as: 'section',
+  desc: undefined,
+  icon: undefined,
 })
 </script>
 
 <template>
   <component :is="as" class="mx-card">
-    <div v-if="title || desc || $slots.header || $slots.actions" class="mx-card__head">
+    <div v-if="title || desc || icon || $slots.header || $slots.actions" class="mx-card__head">
+      <span v-if="icon || $slots.icon" class="mx-card__icon" aria-hidden="true">
+        <slot name="icon">{{ icon }}</slot>
+      </span>
       <div class="mx-card__titles">
         <slot name="header">
           <h2 v-if="title" class="mx-card__title">{{ title }}</h2>
@@ -28,6 +38,9 @@ withDefaults(defineProps<{
     <div class="mx-card__body">
       <slot />
     </div>
+    <p v-if="$slots.note" class="mx-card__note">
+      <slot name="note" />
+    </p>
     <footer v-if="$slots.footer" class="mx-card__foot">
       <slot name="footer" />
     </footer>
@@ -38,35 +51,46 @@ withDefaults(defineProps<{
 .mx-card {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
   min-inline-size: 0;
-  padding-block: var(--card-padding-block);
-  padding-inline: var(--card-padding-inline);
   border: 1px solid var(--card-border);
   border-radius: var(--card-radius);
   background: var(--card-bg);
   box-shadow: var(--card-shadow-sm);
+  overflow: hidden;
 }
 .mx-card__head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--sp-3);
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--pad-row);
+  border-block-end: 1px solid var(--hairline);
+}
+.mx-card__icon {
+  display: inline-flex;
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  color: var(--text-muted);
+}
+.mx-card__icon :deep(svg) {
+  inline-size: 16px;
+  block-size: 16px;
 }
 .mx-card__titles {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--sp-1);
+  gap: 2px;
   min-inline-size: 0;
 }
 .mx-card__title {
-  font-size: var(--fs-lg);
-  font-weight: 600;
+  font-size: var(--fs-subtitle);
+  font-weight: 700;
   line-height: 1.35;
+  color: var(--text-main);
 }
 .mx-card__desc {
-  font-size: var(--fs-sm);
+  font-size: var(--fs-caption);
   line-height: 1.5;
   color: var(--text-muted);
 }
@@ -79,14 +103,19 @@ withDefaults(defineProps<{
 .mx-card__body {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
   min-inline-size: 0;
+}
+.mx-card__note {
+  padding: var(--sp-3) var(--pad-row);
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+  color: var(--text-muted);
 }
 .mx-card__foot {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  padding-block-start: var(--sp-3);
+  padding: var(--sp-3) var(--pad-row);
   border-block-start: 1px solid var(--hairline);
 }
 </style>

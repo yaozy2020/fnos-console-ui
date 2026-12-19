@@ -38,13 +38,13 @@ withDefaults(defineProps<{
   color: var(--text-muted);
 }
 .mx-empty__title {
-  font-size: var(--fs-md);
+  font-size: var(--fs-subtitle);
   font-weight: 500;
   color: var(--text-main);
 }
 .mx-empty__desc {
   max-inline-size: 42ch;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-footnote1);
   line-height: 1.6;
   color: var(--text-muted);
 }

@@ -64,7 +64,7 @@ withDefaults(defineProps<{
   border: 1px solid transparent;
   border-radius: var(--r-md);
   font: inherit;
-  font-size: var(--fs-md);
+  font-size: var(--fs-subtitle);
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
@@ -83,19 +83,19 @@ withDefaults(defineProps<{
   gap: var(--sp-1);
   padding-inline: 10px;
   border-radius: var(--r-xs);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-footnote1);
 }
 .mx-btn--sm {
   min-block-size: 32px;
   padding-inline: var(--sp-3);
   border-radius: var(--r-sm);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-footnote1);
 }
 .mx-btn--lg {
   min-block-size: 48px;
   padding-inline: var(--sp-5);
   border-radius: var(--r-lg);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-title4);
 }
 .mx-btn--primary {
   background: var(--primary);

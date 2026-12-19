@@ -1,6 +1,9 @@
 <script setup lang="ts">
 /**
- * MxToolbar —— 页头工具条。标题 + 一组操作。
+ * MxToolbar —— 页头工具条。标题 + 说明 + 一组操作。
+ *
+ * 紧凑窗口折叠大标题、宽屏保持紧凑标题：标题字号由 --fs-title3（宽屏）
+ * 与 --fs-title2（紧凑）提供，样式层按视口切换。
  * 窄屏时操作区换行排列，消费方不用为每个断点写一遍布局。
  */
 defineProps<{
@@ -53,18 +56,19 @@ defineProps<{
 .mx-toolbar__text {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-1);
+  gap: 2px;
   min-inline-size: 0;
 }
 .mx-toolbar__title {
-  font-size: var(--fs-2xl);
-  font-weight: 600;
+  font-size: var(--fs-title3);
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.3;
+  color: var(--text-main);
 }
 .mx-toolbar__desc {
   color: var(--text-sub);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-footnote1);
   line-height: 1.5;
 }
 .mx-toolbar__actions {
@@ -79,6 +83,9 @@ defineProps<{
   .mx-toolbar {
     flex-direction: column;
     align-items: stretch;
+  }
+  .mx-toolbar__title {
+    font-size: var(--fs-title2);
   }
   .mx-toolbar__actions {
     justify-content: flex-start;

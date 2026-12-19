@@ -26,7 +26,7 @@ withDefaults(defineProps<{
   border-radius: var(--r-full);
   background: var(--token-bg);
   color: var(--text-sub);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-caption);
   font-weight: 600;
   line-height: 1.6;
   white-space: nowrap;
