@@ -216,6 +216,15 @@ header {
   #consoleRoot > header { grid-area: 1 / 2; }
   #consoleRoot > .section-nav { grid-column: 1; grid-row: 1 / 3; position: sticky; top: var(--sp-5); min-height: calc(100vh - 2 * var(--sp-5)); }
   #consoleRoot > .main-content { grid-area: 2 / 2; }
+.rail-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 0 20px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--divider);
+}
   .rail-brand-icon {
     display: inline-flex;
     align-items: center;
@@ -245,7 +254,8 @@ header {
 }
 
 /* 4. 按钮体系 */
-button {
+button,
+.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -265,7 +275,67 @@ button {
     box-shadow var(--dur-fast) var(--ease-out),
     transform var(--dur-fast) var(--ease-out);
 }
-button:active { transform: scale(0.98); }
+button:active,
+.btn:active { transform: scale(0.98); }
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: none;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  box-shadow: none;
+}
+.btn-secondary {
+  background: var(--token-bg);
+  border-color: var(--card-border);
+  color: var(--text-main);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--card-hover);
+  border-color: var(--primary-border);
+}
+/* 幽灵危险操作：只描边不填充，用于卡片内的次要危险动作（如停止服务）。 */
+.btn-danger-ghost {
+  background: transparent;
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+.btn-danger-ghost:hover:not(:disabled) {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+}
+.btn-block {
+  width: 100%;
+}
+/* 尺寸档：sm 常规行内操作，xs 密集表格内的次级操作。 */
+.btn-sm {
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-xs);
+}
+.btn-xs {
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-xs);
+}
+/* 图标按钮：透明底，命中区由内容撑开。 */
+.icon-button {
+  min-width: 30px;
+  padding: 0 6px;
+  border-radius: var(--r-xs);
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+  box-shadow: none;
+}
+.icon-button:hover:not(:disabled) {
+  background: var(--nav-hover-bg);
+  border-color: transparent;
+  color: var(--text-main);
+}
 
 .btn-outline {
   background: var(--card-bg);
@@ -292,7 +362,8 @@ button:active { transform: scale(0.98); }
 /* 禁用态必须一眼可辨(评审 E 项:分页按钮状态失效)
    pointer-events:none 会让 title 提示永不显示 —— 而 degraded 态恰恰靠 title
    告知"为什么不能点",所以改用 cursor + opacity 表达禁用 */
-button:disabled {
+button:disabled,
+.btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -361,6 +432,42 @@ html[data-mobile-section] [data-mobile-panel]:not(#version) { scroll-margin-top:
 }
 /* 卡片标题图标:主色点缀，增强层次与辨识度 */
 /* MxCard 标题插槽的「图标 + 文字」写法：两个消费方共用，图标尺寸由共享层统一 */
+/* 卡片标题行：两个消费方共用的写法，图标 + 文字。 */
+.card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: var(--fs-title3);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-main);
+}
+.card-title h2 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+.card-title-left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.card-title-left > svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--primary-text);
+}
+.card-title-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
 .card-heading {
   display: flex;
   align-items: center;
