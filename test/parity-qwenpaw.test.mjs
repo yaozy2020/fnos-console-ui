@@ -21,7 +21,7 @@ function memoryStorage(initial = {}) {
 }
 
 const THEME_INPUTS = [undefined, null, '', 'system', 'light', 'dark', 'bogus', 42, {}]
-const STYLE_INPUTS = [undefined, null, '', 'default', 'miuix', 'unknown', 7]
+const STYLE_INPUTS = [undefined, null, '', 'default', 'miuix', 'fnos', 'unknown', 7]
 const LOCALE_INPUTS = [
   undefined, null, '', 'zh', 'zh-CN', 'zh-Hans-CN', 'ZH-cn', 'en', 'en-GB', 'EN-us', 'fr-FR', 'ja', 42,
 ]
@@ -36,13 +36,18 @@ test('对照: Miuix 风格在两边解析一致', () => {
   assert.equal(sharedTheme.parseUiStyle('miuix'), qTheme.parseUiStyle('miuix'))
 })
 
-test('对照: 风格枚举是共享层的有意收敛，不再与 QwenPaw 保持一致', () => {
-  // 共享层只保留 Miuix 与飞牛原生两种风格，默认 Miuix。
-  // QwenPaw 仍认 default/ miuix 两值，接入共享层时需要迁移存量偏好。
+test('对照: 风格枚举已统一为 miuix / fnos 两值', () => {
+  // 共享层与 QwenPaw 都只保留 Miuix 与飞牛原生两种风格。
+  // QwenPaw 接入共享层时把旧的 default 迁到 fnos，两边语义现已一致。
+  for (const value of STYLE_INPUTS) {
+    assert.equal(
+      sharedTheme.parseUiStyle(value),
+      qTheme.parseUiStyle(value),
+      `parseUiStyle(${String(value)})`,
+    )
+  }
   assert.equal(sharedTheme.parseUiStyle('fnos'), 'fnos')
-  assert.equal(sharedTheme.parseUiStyle('default'), 'miuix')
-  assert.equal(qTheme.parseUiStyle('default'), 'default')
-  assert.equal(qTheme.parseUiStyle('fnos'), 'default')
+  assert.equal(sharedTheme.parseUiStyle('miuix'), 'miuix')
 })
 
 test('对照: 主题解析与下一切换结果一致', () => {

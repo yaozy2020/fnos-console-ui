@@ -128,7 +128,11 @@ if (!existsSync(contractPath)) {
 // 5. package.json 指向的文件必须存在
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 for (const [name, target] of Object.entries(pkg.exports ?? {})) {
-  if (!existsSync(join(root, target))) problems.push(`package.json exports ${name} -> ${target} 不存在`)
+  // 条件导出（types/default）要逐个核对，避免只查到一个分支。
+  const targets = typeof target === 'string' ? [target] : Object.values(target ?? {});
+  for (const one of targets) {
+    if (!existsSync(join(root, one))) problems.push(`package.json exports ${name} -> ${one} 不存在`)
+  }
 }
 for (const entry of pkg.files ?? []) {
   if (!existsSync(join(root, entry))) problems.push(`package.json files: ${entry} 不存在`)

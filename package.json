@@ -1,6 +1,6 @@
 {
   "name": "fnos-console-ui",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "fnOS 控制台共享 UI 层：品牌中立的骨架 CSS + Miuix 风格层 + Vue 3 组件原语",
   "license": "Apache-2.0",
   "type": "module",
@@ -9,8 +9,18 @@
   ],
   "exports": {
     ".": "./src/index.ts",
-    "./theme": "./src/theme.ts",
-    "./i18n": "./src/i18n.ts",
+    "./theme": {
+      "types": "./dist/theme.d.ts",
+      "default": "./dist/theme.js"
+    },
+    "./i18n": {
+      "types": "./dist/i18n.d.ts",
+      "default": "./dist/i18n.js"
+    },
+    "./toast": {
+      "types": "./dist/toast.d.ts",
+      "default": "./dist/toast.js"
+    },
     "./css/base.css": "./css/base.css",
     "./css/miuix.css": "./css/miuix.css",
     "./css/fnos.css": "./css/fnos.css",
@@ -19,6 +29,7 @@
   "files": [
     "css",
     "src",
+    "dist",
     "tokens.contract.json",
     "README.md",
     "LICENSE",
@@ -41,11 +52,13 @@
     "vue-tsc": "^3.1.0"
   },
   "scripts": {
-    "check": "node tools/check.mjs",
+    "check": "npm run build && node tools/check.mjs",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "test": "node --test \"test/*.test.mjs\"",
     "build:demo": "vite build --config vite.config.ts",
-    "verify:demo": "node tools/verify-demo.cjs"
+    "verify:demo": "node tools/verify-demo.cjs",
+    "build": "tsc -p tsconfig.build.json",
+    "prepublishOnly": "npm run build"
   },
   "keywords": [
     "fnos",
