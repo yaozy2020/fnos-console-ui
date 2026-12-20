@@ -350,7 +350,7 @@ for (const ast of asts) {
 const out = asts[0]
 if (asts.length > 1) {
   for (const ast of asts.slice(1)) {
-    out.append(postcss.comment({ text: `/* 合并自 ${ast.source?.input?.file ?? '另一份样式表'} */` }))
+    out.append(postcss.comment({ text: `合并自 ${ast.source?.input?.file ?? '另一份样式表'}` }))
     for (const node of ast.nodes) {
       if (node.type === 'comment') continue
       out.append(node.clone())

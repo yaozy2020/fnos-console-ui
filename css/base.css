@@ -65,7 +65,7 @@
   /* 组件级几何：共享层给出默认取值，消费方主题层可覆盖以保留自己的观感。
      两个消费方的卡片标题字号本就不同（KimiCode 18px、QwenPaw 20px），
      共享层若写死字号，收编就会把其中一个应用的观感改掉。 */
-  --card-title-size: var(--fs-title4);
+  --card-title-size: var(--fs-title3);
   --card-title-row-gap: var(--sp-2);
   --card-title-gap: var(--sp-2);
   --card-title-left-gap: var(--sp-2);
@@ -318,11 +318,6 @@ button:active,
   font-size: var(--fs-footnote1);
   border-radius: var(--r-xs);
 }
-.btn-xs {
-  min-height: 28px;
-  padding: 0 10px;
-  border-radius: var(--r-xs);
-}
 /* 图标按钮：透明底，命中区由内容撑开。 */
 .icon-button {
   min-width: 30px;
@@ -339,6 +334,11 @@ button:active,
   color: var(--text-main);
 }
 
+.btn-xs {
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-xs);
+}
 .btn-outline {
   background: var(--card-bg);
   border-color: var(--card-border);
