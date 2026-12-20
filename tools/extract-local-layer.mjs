@@ -129,7 +129,9 @@ const sharedHasSelectorAnywhere = new Map()
 for (const [key, entries] of sharedMap) {
   for (const entry of entries) {
     if (!sharedHasSelectorAnywhere.has(entry.selector)) sharedHasSelectorAnywhere.set(entry.selector, new Set())
-    for (const prop of Object.keys(entry.decls)) sharedHasSelectorAnywhere.get(entry.selector).add(prop)
+    const props = new Set(Object.keys(entry.decls))
+    if (props.has('gap')) { props.add('row-gap'); props.add('column-gap') }
+    for (const prop of props) sharedHasSelectorAnywhere.get(entry.selector).add(prop)
   }
 }
 
