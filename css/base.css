@@ -1549,6 +1549,10 @@ html.upgrade-modal-open, html.upgrade-modal-open body { overflow: hidden; }
 }
 
 @media (max-width: 260px) {
+  /* 窄屏下标题与操作区改为纵向堆叠，避免互相挤压。 */
+  .card-title { align-items: flex-start; flex-direction: column; }
+  .card-title-left { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+  .card-title-actions { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
   .stat-label { overflow-wrap: anywhere; }
   .overview-tools { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
   .service-actions button { flex-basis: 100%; }
