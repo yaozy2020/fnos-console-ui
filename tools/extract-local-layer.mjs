@@ -125,9 +125,12 @@ const consumerMap = collect(ast)
 
 /* 共享层出现过的选择器集合（不分 at-rule 上下文）：--shared-last 用它判断
    消费方声明是否原本就被共享层覆盖。 */
-const sharedHasSelectorAnywhere = new Set()
+const sharedHasSelectorAnywhere = new Map()
 for (const [key, entries] of sharedMap) {
-  for (const entry of entries) sharedHasSelectorAnywhere.add(entry.selector)
+  for (const entry of entries) {
+    if (!sharedHasSelectorAnywhere.has(entry.selector)) sharedHasSelectorAnywhere.set(entry.selector, new Set())
+    for (const prop of Object.keys(entry.decls)) sharedHasSelectorAnywhere.get(entry.selector).add(prop)
+  }
 }
 
 /**
@@ -144,10 +147,15 @@ for (const [key, entries] of consumerMap) {
   for (const entry of entries) {
     for (const [prop, value] of Object.entries(entry.decls)) {
       compared += 1
+      const anywhere = sharedHasSelectorAnywhere.get(entry.selector)
+      if (sharedLast && anywhere && anywhere.has(prop)) {
+        /* 共享层在某个上下文里声明过这个属性。消费方原本排在共享层之前，
+           同特异性的规则靠顺序决胜，共享层赢；迁移到本地层后不能让消费方
+           突然翻盘。 */
+        continue
+      }
       if (!sharedProps.has(prop)) {
-        /* 共享层完全没有这个属性，消费方必须自己写。
-           但 --shared-last 下，共享层只要有同名选择器就够了：消费方整条规则
-           原本就被共享层压住，迁移后不能让它突然生效。 */
+        /* 共享层完全没有这个属性，消费方必须自己写。 */
         mark(keepByRule, entry, prop, value)
         continue
       }
