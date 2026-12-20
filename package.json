@@ -21,6 +21,10 @@
       "types": "./dist/toast.d.ts",
       "default": "./dist/toast.js"
     },
+    "./polling": {
+      "types": "./dist/polling.d.ts",
+      "default": "./dist/polling.js"
+    },
     "./css/base.css": "./css/base.css",
     "./css/miuix.css": "./css/miuix.css",
     "./css/fnos.css": "./css/fnos.css",

@@ -87,6 +87,16 @@ import './styles/local-fnos.css'
 
 带行为的部分做成组件，纯样式仍留在 `css/*.css`。组件样式只用主题 token，不写颜色字面量。
 
+> **组件与当前 UI 不同构。** `Mx*` 组件是按第三版设计稿写的，结构与类名
+> （`mx-card__*` / `mx-status__*`）自成一套，与两个应用现在用的
+> `.card` / `.card-title` / `.status-head` 不同。直接换过去会改掉界面观感，
+> 而第三版设计已被否决，所以这两个应用目前**不使用** `Mx*` 组件 ——
+> 它们统一的是骨架类名与几何 token，不是组件实例。
+>
+> 要新增界面时，先看 `css/base.css` 里有没有现成的类；有就直接用类，
+> 没有再考虑 `Mx*`。把 `Mx*` 组件接进现有页面之前，先做一次计算样式对比，
+> 确认观感没变。
+
 | 组件 | 作用 | 关键行为 |
 | --- | --- | --- |
 | `MxSwitch` | 拨动开关 | `v-model`、`role="switch"` + `aria-checked`、键盘可达、弹簧回弹、触控命中区 44px；非 Miuix 风格用基础 token，Miuix 风格用 `--miuix-switch-*` |
@@ -186,6 +196,23 @@ i18n.localizeBackendMessage('service_started', 'fallback')
 
 - 键缺失时回退到首选语言；完全缺失的键返回键本身，不抛错。
 - `backendCodes` 把后端错误码映射到文案键，未登记的码返回调用方给的兜底文案。
+
+### `fnos-console-ui/polling`
+
+轮询生命周期：定时刷新 + 页面可见性感知 + 并发抑制。
+
+```ts
+import { createPollingLifecycle } from 'fnos-console-ui/polling'
+
+const polling = createPollingLifecycle({ refresh: fetchStatus, intervalMs: 30000 })
+polling.start()
+// 页面切到后台自动停表，恢复可见时立刻补一次
+polling.destroy()
+```
+
+- 刷新未结束时不会并发发第二次请求，结束后若期间有新触发则补跑一次。
+- 刷新抛错只记日志，不中断轮询。
+- `isHidden` 与 `onError` 可覆盖，测试里可注入假的时钟与隐藏状态。
 
 ### 与 miuix-vue 的关系
 

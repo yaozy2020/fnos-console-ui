@@ -10,5 +10,11 @@
     "verbatimModuleSyntax": false,
     "isolatedModules": false
   },
-  "include": ["src/theme.ts", "src/i18n.ts", "src/toast.ts", "src/id.ts"]
+  "include": [
+    "src/theme.ts",
+    "src/i18n.ts",
+    "src/toast.ts",
+    "src/id.ts",
+    "src/polling.ts"
+  ]
 }
