@@ -70,6 +70,13 @@
   --card-title-gap: var(--sp-2);
   --card-title-left-gap: var(--sp-2);
   --card-title-spacing: -0.01em;
+  /* 侧栏品牌区：两个消费方的排布不同（QwenPaw 居中、KimiCode 左对齐），
+     几何走 token，消费方主题层各自覆盖。 */
+  --rail-brand-direction: column;
+  --rail-brand-justify: center;
+  --rail-brand-gap: 10px;
+  --rail-brand-padding: 10px 0 20px;
+  --rail-brand-margin: 10px;
   /* 服务日志的默认暗色色板；浅色主题在下方覆盖 */
 }
 
@@ -224,7 +231,17 @@ header {
   #consoleRoot > header { grid-area: 1 / 2; }
   #consoleRoot > .section-nav { grid-column: 1; grid-row: 1 / 3; position: sticky; top: var(--sp-5); min-height: calc(100vh - 2 * var(--sp-5)); }
   #consoleRoot > .main-content { grid-area: 2 / 2; }
-  .rail-brand-icon {
+  .rail-brand {
+  display: flex;
+  flex-direction: var(--rail-brand-direction);
+  align-items: center;
+  justify-content: var(--rail-brand-justify);
+  gap: var(--rail-brand-gap);
+  padding: var(--rail-brand-padding);
+  margin-bottom: var(--rail-brand-margin);
+  border-bottom: 1px solid var(--divider);
+}
+.rail-brand-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
