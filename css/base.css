@@ -62,6 +62,12 @@
   --group-gap: 12px;       /* 分组间距：卡片外边距 12dp 水平 + 12dp 底部 */
   --group-inset: 12px;     /* 分组卡片外边距（水平） */
   --rail-w: 216px;         /* 侧栏宽 */
+  /* 组件级几何：共享层给出默认取值，消费方主题层可覆盖以保留自己的观感。
+     两个消费方的卡片标题字号本就不同（KimiCode 18px、QwenPaw 20px），
+     共享层若写死字号，收编就会把其中一个应用的观感改掉。 */
+  --card-title-size: var(--fs-title4);
+  --card-title-gap: var(--sp-2);
+  --card-title-spacing: -0.01em;
   /* 服务日志的默认暗色色板；浅色主题在下方覆盖 */
 }
 
@@ -447,10 +453,10 @@ html[data-mobile-section] [data-mobile-panel]:not(#version) { scroll-margin-top:
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-2);
-  font-size: var(--fs-title3);
+  gap: var(--card-title-gap);
+  font-size: var(--card-title-size);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--card-title-spacing);
   color: var(--text-main);
 }
 .card-title h2 {

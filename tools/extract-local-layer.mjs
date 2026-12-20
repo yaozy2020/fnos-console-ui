@@ -15,7 +15,16 @@
  * 判定单位是「上下文 + 单个选择器 + 属性」：分别算出消费方与共享层
  * 在该单位上的最终值，不同才需要写进本地层。
  *
- * 用法：node tools/extract-local-layer.mjs <消费方样式表> <输出路径>
+ * 消费方原本通常排在共享层之前（改造前 KimiCode 的引入顺序是
+ * 「本地 CSS → 共享层」），迁移后必须保持这个层叠语义。同一上下文里
+ * 共享层与消费方声明了同一属性时，谁生效由特异性决定：共享层特异性
+ * 不低于消费方时，消费方那条声明原本就是死的，抽取时应删除；消费方
+ * 特异性更高时它是活的，必须保留。
+ *
+ * 用法：node tools/extract-local-layer.mjs [--shared-dir <目录>] <消费方样式表>... <输出路径>
+ *
+ * 消费方样式表可以给多个，按给定的先后顺序合并 —— 多个文件之间的层叠
+ * 顺序与它们在页面里的引入顺序一致。
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -49,6 +58,55 @@ const SHARED_TAKES_OVER = new Set([
   '.authorization-surface-frame|background',
 ])
 
+/**
+ * 简写属性展开成长写属性。
+ *
+ * 判定要比较的是"这个属性最终由谁决定"，简写与长写必须视为同一件事：
+ * 消费方写 `padding: 6px 0`、共享层写 `padding-top: 11px`，
+ * 若不展开就会判成"共享层没有 padding"，把消费方的声明错当成活的。
+ */
+const SHORTHAND = {
+  padding: ['padding-top', 'padding-right', 'padding-bottom', 'padding-left'],
+  margin: ['margin-top', 'margin-right', 'margin-bottom', 'margin-left'],
+  'padding-block': ['padding-top', 'padding-bottom'],
+  'padding-inline': ['padding-left', 'padding-right'],
+  'margin-block': ['margin-top', 'margin-bottom'],
+  'margin-inline': ['margin-left', 'margin-right'],
+  gap: ['row-gap', 'column-gap'],
+  'border-radius': ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius'],
+  inset: ['top', 'right', 'bottom', 'left'],
+  overflow: ['overflow-x', 'overflow-y'],
+  'border-width': ['border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width'],
+  'border-style': ['border-top-style', 'border-right-style', 'border-bottom-style', 'border-left-style'],
+  'border-color': ['border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color'],
+  'border-block': ['border-top-width', 'border-bottom-width', 'border-top-style', 'border-bottom-style', 'border-top-color', 'border-bottom-color'],
+  'border-inline': ['border-left-width', 'border-right-width', 'border-left-style', 'border-right-style', 'border-left-color', 'border-right-color'],
+}
+
+/** 展开简写：返回该声明涉及的全部长写属性。 */
+function expandProps(prop) {
+  return SHORTHAND[prop] ? [prop, ...SHORTHAND[prop]] : [prop]
+}
+
+/**
+ * 选择器特异性：id × 10000 + 类/属性/伪类 × 100 + 元素/伪元素。
+ * 只算比较需要的量级，不做完整实现（不支持 :is()/:where() 内部计数）。
+ */
+function specificity(selector) {
+  let ids = 0
+  let classes = 0
+  let types = 0
+  const stripped = selector.replace(/\./g, '')
+  ids += (stripped.match(/#[\w-]+/g) ?? []).length
+  classes += (stripped.match(/\[[^\]]*\]/g) ?? []).length
+  classes += (stripped.match(/:(?!:)[a-z-]+/g) ?? []).length
+  /* 伪元素算类型 */
+  types += (stripped.match(/::[a-z-]+/g) ?? []).length
+  const withoutPseudos = stripped.replace(/::?[a-z-]+(\([^)]*\))?/g, '')
+  types += (withoutPseudos.match(/\b[a-z][a-z0-9-]*/g) ?? []).length
+  return ids * 10000 + classes * 100 + types
+}
+
 /** 规则的 at-rule 上下文键（媒体查询等）。 */
 function contextKey(rule) {
   const chain = []
@@ -74,64 +132,96 @@ function atRuleChain(rule) {
 /**
  * 收集每条规则声明的属性，按「上下文|选择器」归组。
  * 组内多条规则按出现顺序记录，后者在层叠中胜出。
+ *
+ * 简写声明会展开成长写属性一起记录，这样"消费方写 padding、共享层写
+ * padding-top"能被正确比较。展开出来的长写属性标记为 shorthand，
+ * 输出时仍写回原来的简写形式。
  */
 function collect(ast) {
   const map = new Map()
   ast.walkRules((rule) => {
     const decls = {}
     rule.nodes.forEach((node) => {
-      if (node.type === 'decl') decls[node.prop] = node.value
+      if (node.type !== 'decl') return
+      decls[node.prop] = { value: node.value, shorthand: false }
+      for (const long of expandProps(node.prop)) {
+        if (long === node.prop) continue
+        decls[long] = { value: node.value, shorthand: true, from: node.prop }
+      }
     })
     if (!Object.keys(decls).length) return
     const context = contextKey(rule)
     for (const selector of rule.selectors) {
       const key = `${context}|${selector.trim()}`
       if (!map.has(key)) map.set(key, [])
-      map.get(key).push({ rule, selector: selector.trim(), decls })
+      map.get(key).push({ rule, selector: selector.trim(), decls, spec: specificity(selector.trim()) })
     }
   })
   return map
 }
 
-/** 组内某属性的最终值（层叠结果）。 */
+/**
+ * 组内某属性的最终值（层叠结果）。
+ * 只在同特异性的规则之间按顺序决胜；特异性更高的规则单独处理。
+ */
 function finalValue(entries, property) {
   let value
   for (const entry of entries) {
-    if (property in entry.decls) value = entry.decls[property]
+    if (property in entry.decls) value = entry.decls[property].value
   }
   return value
 }
 
+/** 组内声明了该属性的最高特异性。 */
+function maxSpec(entries, property) {
+  let spec = -1
+  for (const entry of entries) {
+    if (property in entry.decls && entry.spec > spec) spec = entry.spec
+  }
+  return spec
+}
+
 const argv = process.argv.slice(2)
-const sharedLast = argv.includes('--shared-last')
-const [input, output] = argv.filter((a) => !a.startsWith('--'))
-if (!input || !output) {
-  console.error('用法：node tools/extract-local-layer.mjs <消费方样式表> <输出路径>')
+/**
+ * 参照的共享层版本目录。
+ *
+ * 判定「消费方的声明当时是否生效」必须以消费方当时钉住的那个共享层
+ * 版本为准，而不是共享层的最新版本：共享层后来新增的同名选择器
+ * （如 .card-title、.btn-sm）在改造前并不存在，抽取时若以最新版为参照，
+ * 会把这些原本生效的本地声明当成"会被共享层覆盖"而删掉。
+ *
+ * 用法：--shared-dir <目录>（内含 css/base.css、css/fnos.css、css/miuix.css）
+ */
+const sharedDirIndex = argv.indexOf('--shared-dir')
+const sharedDir = sharedDirIndex >= 0 ? argv[sharedDirIndex + 1] : null
+const positional = argv.filter((a) => !a.startsWith('--') && a !== sharedDir)
+const output = positional.pop()
+const inputs = positional
+if (!inputs.length || !output) {
+  console.error('用法：node tools/extract-local-layer.mjs [--shared-dir <目录>] <消费方样式表>... <输出路径>')
   process.exit(1)
 }
+const sharedRoot = sharedDir ? resolve(root, sharedDir) : root
 
 const sharedMap = new Map()
 for (const file of SHARED) {
-  const ast = postcss.parse(readFileSync(resolve(root, file), 'utf8'), { from: file })
+  const ast = postcss.parse(readFileSync(resolve(sharedRoot, file), 'utf8'), { from: file })
   for (const [key, entries] of collect(ast)) {
     if (!sharedMap.has(key)) sharedMap.set(key, [])
     sharedMap.get(key).push(...entries)
   }
 }
 
-const source = readFileSync(resolve(root, input), 'utf8')
-const ast = postcss.parse(source, { from: input })
-const consumerMap = collect(ast)
-
-/* 共享层出现过的选择器集合（不分 at-rule 上下文）：--shared-last 用它判断
-   消费方声明是否原本就被共享层覆盖。 */
-const sharedHasSelectorAnywhere = new Map()
-for (const [key, entries] of sharedMap) {
-  for (const entry of entries) {
-    if (!sharedHasSelectorAnywhere.has(entry.selector)) sharedHasSelectorAnywhere.set(entry.selector, new Set())
-    const props = new Set(Object.keys(entry.decls))
-    if (props.has('gap')) { props.add('row-gap'); props.add('column-gap') }
-    for (const prop of props) sharedHasSelectorAnywhere.get(entry.selector).add(prop)
+/* 多份消费方样式表按给定顺序合并，层叠语义与页面引入顺序一致。 */
+const consumerMap = new Map()
+const asts = []
+for (const input of inputs) {
+  const source = readFileSync(resolve(root, input), 'utf8')
+  const parsed = postcss.parse(source, { from: input })
+  asts.push(parsed)
+  for (const [key, entries] of collect(parsed)) {
+    if (!consumerMap.has(key)) consumerMap.set(key, [])
+    consumerMap.get(key).push(...entries)
   }
 }
 
@@ -143,29 +233,55 @@ const keepByRule = new Map()
 let compared = 0
 for (const [key, entries] of consumerMap) {
   const sharedEntries = sharedMap.get(key) ?? []
-  const sharedProps = new Set()
-  for (const entry of sharedEntries) for (const prop of Object.keys(entry.decls)) sharedProps.add(prop)
 
   for (const entry of entries) {
-    for (const [prop, value] of Object.entries(entry.decls)) {
+    for (const [prop, info] of Object.entries(entry.decls)) {
+      /* 展开出来的长写属性不单独判定：它由简写声明带出来，
+         判定结果与简写本身一致。 */
+      if (info.shorthand) continue
       compared += 1
-      const anywhere = sharedHasSelectorAnywhere.get(entry.selector)
-      if (sharedLast && anywhere && anywhere.has(prop)) {
-        /* 共享层在某个上下文里声明过这个属性。消费方原本排在共享层之前，
-           同特异性的规则靠顺序决胜，共享层赢；迁移到本地层后不能让消费方
-           突然翻盘。 */
-        continue
-      }
-      if (!sharedProps.has(prop)) {
-        /* 共享层完全没有这个属性，消费方必须自己写。 */
+      const value = info.value
+
+      if (!sharedEntries.length) {
+        /* 共享层在这个上下文里没有同名选择器，消费方必须自己写。 */
         mark(keepByRule, entry, prop, value)
         continue
       }
+
+      /* 共享层在这个上下文里有没有同名选择器声明过这个属性？ */
+      let sharedDeclared = false
+      let sharedSpec = -1
+      let sharedFinal
+      for (const sEntry of sharedEntries) {
+        if (!(prop in sEntry.decls)) continue
+        sharedDeclared = true
+        /* 同特异性时排在后面的赢，与浏览器层叠一致。 */
+        if (sEntry.spec >= sharedSpec) {
+          sharedSpec = sEntry.spec
+          sharedFinal = sEntry.decls[prop].value
+        }
+      }
+
+      if (!sharedDeclared) {
+        mark(keepByRule, entry, prop, value)
+        continue
+      }
+
+      /* 消费方这一组里该属性的最终值与最高特异性。 */
       const consumerFinal = finalValue(entries, prop)
-      const sharedFinal = finalValue(sharedEntries, prop)
-      if (consumerFinal === sharedFinal) continue
-      if (sharedLast) continue
+      const consumerSpec = maxSpec(entries, prop)
+
       if (SHARED_TAKES_OVER.has(`${entry.selector}|${prop}`)) continue
+
+      if (sharedSpec >= consumerSpec) {
+        /* 共享层的特异性不低于消费方：消费方原本排在共享层之前时，
+           这条声明就是死的（被共享层压住），迁移后必须继续是死的。 */
+        if (consumerFinal !== sharedFinal) continue
+        continue
+      }
+
+      /* 消费方特异性更高：这条声明原本就是活的，必须保留。 */
+      if (consumerFinal === sharedFinal) continue
       mark(keepByRule, entry, prop, consumerFinal)
     }
   }
@@ -204,16 +320,18 @@ function containerFor(chain) {
 }
 
 let kept = 0
-ast.walkRules((rule) => {
-  const record = keepByRule.get(rule)
-  if (!record) return
-  const selector = [...record.selectors].join(',')
-  if (THEME_SELECTORS.has(selector)) return
-  const clone = postcss.rule({ selector })
-  for (const [prop, value] of record.decls) clone.append(postcss.decl({ prop, value }))
-  containerFor(atRuleChain(rule)).append(clone)
-  kept += 1
-})
+for (const ast of asts) {
+  ast.walkRules((rule) => {
+    const record = keepByRule.get(rule)
+    if (!record) return
+    const selector = [...record.selectors].join(',')
+    if (THEME_SELECTORS.has(selector)) return
+    const clone = postcss.rule({ selector })
+    for (const [prop, value] of record.decls) clone.append(postcss.decl({ prop, value }))
+    containerFor(atRuleChain(rule)).append(clone)
+    kept += 1
+  })
+}
 
 writeFileSync(resolve(root, output), out.toString())
 console.log(`比对 ${compared} 处声明，保留 ${kept} 条本地规则`)

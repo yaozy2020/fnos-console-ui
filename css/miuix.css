@@ -24,6 +24,15 @@ html[data-ui-style="miuix"] {
   --pad-row: 18px;
   --group-gap: 12px;
   --group-inset: 12px;
+  /* 按钮尺寸档：胶囊操作是 Miuix 的语言。消费方主题层可覆盖，
+     保留各自原有的尺寸档。 */
+  --miuix-btn-sm-h: 34px;
+  --miuix-btn-sm-radius: 12px;
+  --miuix-btn-xs-h: 30px;
+  --miuix-btn-xs-pad: 12px;
+  --miuix-btn-xs-radius: var(--r-full);
+  --miuix-btn-block-h: 44px;
+  --miuix-btn-block-radius: 14px;
 }
 
 /* Miuix 表面、布局与控件语言：无框大标题顶栏、大圆角无描边卡片、胶囊操作、拨动开关 */
@@ -91,18 +100,21 @@ html[data-ui-style="miuix"] .stat {
 html[data-ui-style="miuix"] .stat-value {
   font-size: 20px;
 }
+/* 按钮尺寸档：Miuix 风格的取值走 token，消费方主题层可覆盖。
+   写死尺寸会压掉两个消费方自己的 .btn-sm / .btn-xs 定义 ——
+   KimiCode 与 QwenPaw 原本的尺寸档并不相同，收编时不能改掉观感。 */
 html[data-ui-style="miuix"] .btn-sm {
-  min-height: 34px;
-  border-radius: 12px;
+  min-height: var(--miuix-btn-sm-h);
+  border-radius: var(--miuix-btn-sm-radius);
 }
 html[data-ui-style="miuix"] .btn-xs {
-  min-height: 30px;
-  padding: 0 12px;
-  border-radius: var(--r-full);
+  min-height: var(--miuix-btn-xs-h);
+  padding: 0 var(--miuix-btn-xs-pad);
+  border-radius: var(--miuix-btn-xs-radius);
 }
 html[data-ui-style="miuix"] .btn-block {
-  min-height: 44px;
-  border-radius: 14px;
+  min-height: var(--miuix-btn-block-h);
+  border-radius: var(--miuix-btn-block-radius);
 }
 
 html[data-ui-style="miuix"] button,
