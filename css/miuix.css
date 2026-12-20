@@ -3,7 +3,11 @@
    约定：只描述形状与结构，不包含品牌色；深浅差异通过 --miuix-* token 由主题文件提供。
    选择器统一以 html[data-ui-style="miuix"] 门控；兼容 Chromium 84 的纯 CSS 写法。 */
 
-html[data-ui-style="miuix"] {
+/* 几何 token 块用双属性选择器提权到 (0,2,1)：消费方主题层是
+   html[data-ui-style="miuix"][data-theme="light"]，同样是 (0,2,1)，
+   但本文件在消费方之后加载，靠顺序决胜。几何是风格层的职责，
+   消费方主题层只该提供颜色。 */
+html[data-ui-style="miuix"][data-theme] {
   --r-xs: 12px;
   --r-sm: 14px;
   --r-md: 16px;

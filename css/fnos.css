@@ -11,7 +11,11 @@
      · 状态条用浅色语义底 + 同色系图标；
      · 列表行是"图标底板 + 名称 + 副标题 + 右侧多列键值"的高密度排布。 */
 
-html[data-ui-style="fnos"] {
+/* 几何 token 块用双属性选择器提权到 (0,2,1)：
+   消费方主题层是 html[data-ui-style="fnos"][data-theme="light"]，同样是
+   (0,2,1)，但本文件在消费方之后加载，靠顺序决胜。几何是风格层的职责，
+   消费方主题层只该提供颜色。 */
+html[data-ui-style="fnos"][data-theme] {
   --r-xs: 6px;
   --r-sm: 8px;
   --r-md: 12px;
