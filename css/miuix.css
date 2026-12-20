@@ -227,7 +227,7 @@ html[data-ui-style="miuix"] #toast {
   border-color: transparent;
 }
 @media (max-width: 768px) {
-  html[data-ui-style="miuix"] {
+  html[data-ui-style="miuix"][data-theme] {
     --card-radius: 20px;
     --card-padding-block: 16px;
     --card-padding-inline: 16px;

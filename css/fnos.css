@@ -201,7 +201,7 @@ html[data-ui-style="fnos"] #toast {
 
 /* 移动端：底部标签栏保持系统原生的直角贴边，不做悬浮胶囊 */
 @media (max-width: 768px) {
-  html[data-ui-style="fnos"] {
+  html[data-ui-style="fnos"][data-theme] {
     --card-radius: var(--r-md);
     --card-padding-block: 14px;
     --card-padding-inline: 16px;
