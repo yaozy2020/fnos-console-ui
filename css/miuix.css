@@ -104,21 +104,19 @@ html[data-ui-style="miuix"] .stat {
 html[data-ui-style="miuix"] .stat-value {
   font-size: 20px;
 }
-/* 按钮尺寸档：Miuix 风格的默认取值。
-   用 :where() 把特异性降到 0 —— 两个消费方各自定义了 .btn-sm / .btn-xs /
-   .btn-block，且取值不同（KimiCode 走"可见高度 + 透明描边"的触控做法，
-   QwenPaw 走紧凑尺寸档）。共享层给出兜底值，具体尺寸由消费方决定，
-   收编时不能把其中一个应用的观感改掉。 */
-:where(html[data-ui-style="miuix"] .btn-sm) {
+/* 按钮尺寸档：Miuix 风格的取值走 token，消费方主题层可覆盖。
+   两个消费方的尺寸档不同（KimiCode 走"可见高度 + 透明描边"的触控做法，
+   QwenPaw 走紧凑尺寸档），写死会改掉其中一个应用的观感。 */
+html[data-ui-style="miuix"] .btn-sm {
   min-height: var(--miuix-btn-sm-h);
   border-radius: var(--miuix-btn-sm-radius);
 }
-:where(html[data-ui-style="miuix"] .btn-xs) {
+html[data-ui-style="miuix"] .btn-xs {
   min-height: var(--miuix-btn-xs-h);
   padding: 0 var(--miuix-btn-xs-pad);
   border-radius: var(--miuix-btn-xs-radius);
 }
-:where(html[data-ui-style="miuix"] .btn-block) {
+html[data-ui-style="miuix"] .btn-block {
   min-height: var(--miuix-btn-block-h);
   border-radius: var(--miuix-btn-block-radius);
 }
