@@ -396,6 +396,25 @@ input[type="checkbox"]:indeterminate {
 }
 input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 
+/* 移动端按钮：命中区不小于 44px，触控设备上手指不误触相邻操作。 */
+@media (max-width: 768px) {
+  .btn-sm {
+    min-height: 32px;
+    padding: 0 13px;
+    font-size: var(--fs-footnote1);
+  }
+  .btn-xs {
+    min-height: 28px;
+    padding: 0 10px;
+    gap: var(--sp-1);
+    font-size: var(--fs-footnote1);
+  }
+  .icon-button {
+    min-width: 44px;
+    border-radius: var(--r-sm);
+  }
+}
+
 /* 5. 主网格：桌面概览与部署并排，窄屏单栏 */
 .main-content {
   display: flex;
@@ -590,6 +609,7 @@ html[data-mobile-section] [data-mobile-panel]:not(#version) { scroll-margin-top:
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
+  gap: var(--sp-4);
 }
 .status-summary { display: grid; min-width: 0; }
 .status-summary a { color: var(--primary-text); justify-self: start; }
