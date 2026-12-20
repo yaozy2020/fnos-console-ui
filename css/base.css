@@ -72,7 +72,7 @@
   --card-title-spacing: -0.01em;
   /* 侧栏品牌区：两个消费方的排布不同（QwenPaw 居中、KimiCode 左对齐），
      几何走 token，消费方主题层各自覆盖。 */
-  --rail-brand-direction: column;
+  --rail-brand-direction: row;
   --rail-brand-justify: center;
   --rail-brand-gap: 10px;
   --rail-brand-padding: 10px 0 20px;
@@ -347,8 +347,9 @@ button:active,
   color: var(--text-muted);
   box-shadow: none;
 }
-/* 内边距只在不与尺寸档同时出现时由图标按钮决定。 */
-.icon-button:not(.btn-sm):not(.btn-xs) {
+/* 内边距只在不与尺寸档同时出现时由图标按钮决定。
+   :where() 不增加特异性，消费方自己的同名类仍能覆盖。 */
+.icon-button:not(:where(.btn-sm, .btn-xs)) {
   padding: 0 6px;
 }
 .icon-button:hover:not(:disabled) {
