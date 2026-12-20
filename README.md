@@ -271,6 +271,53 @@ Chrome/Edge 111、Firefox 114、Safari 16.4。只对已知兼容问题保留局�
 
 后续改动共享层时，请沿用同样的标准。
 
+### 计算样式对比怎么跑
+
+`tools/compare-computed-styles.mjs` 做上面的逐属性比对。两个消费方的参数不同，
+用环境变量区分：
+
+```bash
+# QwenPaw：基线是改造前（或上一版共享层）的构建产物
+COMPARE_CHROMIUM=/usr/bin/chromium node tools/compare-computed-styles.mjs \
+  <基线>/dist/index.html <对照>/dist/index.html /tmp/diff.json
+
+# KimiCode：前缀、存储键与 API 替身分组都不同
+COMPARE_CHROMIUM=/usr/bin/chromium \
+COMPARE_PREFIX=/app/kimicode/ \
+COMPARE_STYLE_KEY=kimicode.uistyle \
+COMPARE_THEME_KEY=kimicode.theme \
+COMPARE_API_SCOPE=kc \
+  node tools/compare-computed-styles.mjs \
+  <基线>/dist/index.html <对照>/dist/index.html /tmp/diff.json
+```
+
+- `COMPARE_CHROMIUM`：Chromium 可执行文件。Playwright 自带的浏览器版本未必
+  与本机匹配，指定系统 Chromium 更稳（不设则用 Playwright 下载的）。
+- `COMPARE_PREFIX`：应用挂载前缀，静态资源的路径要靠它剥离。
+- `COMPARE_STYLE_KEY` / `COMPARE_THEME_KEY`：风格与深浅色在 localStorage 里的键。
+- `COMPARE_API_SCOPE`：API 替身的分组前缀，QwenPaw 用 `qp`，KimiCode 用 `kc`。
+
+差异不为 0 时，输出 JSON 里逐条列出选择器与属性差值，按选择器反查规则即可。
+`tools/trace-matched-styles.mjs` 用浏览器的 matched styles 指出某个元素命中了
+哪些规则、分别来自哪张样式表；用法与上面同样的环境变量。
+
+### 抽取本地层
+
+`tools/extract-local-layer.mjs` 从消费方的原样式表生成 `local-*.css`：
+
+```bash
+node tools/extract-local-layer.mjs --shared-dir <参照版本目录> <消费方样式表>... <输出路径>
+```
+
+- `--shared-dir` 指向**消费方当时钉住的那个共享层版本**（内含 `css/base.css`、
+  `css/fnos.css`、`css/miuix.css`）。判定"消费方的声明当时是否生效"必须以
+  那个版本为准：共享层后来新增的同名选择器在改造前并不存在，拿最新版做参照
+  会把原本生效的本地声明当成死规则删掉。
+- 多个输入文件按给定顺序合并，层叠语义与页面里的引入顺序一致。
+
+判定按特异性比较，并展开 `padding` / `margin` / `gap` 等简写属性，
+保留 `!important`，输出时保持原规则顺序 —— 这几处都会影响最终观感。
+
 ## 许可
 
 Apache-2.0，来源与归属见 [NOTICE](./NOTICE)。
