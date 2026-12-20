@@ -148,15 +148,13 @@ for (const [key, entries] of consumerMap) {
         /* 共享层完全没有这个属性，消费方必须自己写。
            但 --shared-last 下，共享层只要有同名选择器就够了：消费方整条规则
            原本就被共享层压住，迁移后不能让它突然生效。 */
-        if (!sharedLast || !sharedHasSelectorAnywhere.has(entry.selector)) {
-          mark(keepByRule, entry, prop, value)
-        }
+        mark(keepByRule, entry, prop, value)
         continue
       }
       const consumerFinal = finalValue(entries, prop)
       const sharedFinal = finalValue(sharedEntries, prop)
       if (consumerFinal === sharedFinal) continue
-      if (sharedLast && sharedHasSelectorAnywhere.has(entry.selector)) continue
+      if (sharedLast) continue
       if (SHARED_TAKES_OVER.has(`${entry.selector}|${prop}`)) continue
       mark(keepByRule, entry, prop, consumerFinal)
     }
