@@ -68,6 +68,7 @@
   --card-title-size: var(--fs-title4);
   --card-title-row-gap: var(--sp-2);
   --card-title-gap: var(--sp-2);
+  --card-title-left-gap: var(--sp-2);
   --card-title-spacing: -0.01em;
   /* 服务日志的默认暗色色板；浅色主题在下方覆盖 */
 }
@@ -343,19 +344,17 @@ button:active,
   border-color: var(--card-border);
   color: var(--text-sub);
 }
-/* 危险操作：浅底红字，描边用危险色。
-   两个消费方改造前的取值一致（浅底红字），共享层收编时保持不变；
-   文字色用 --danger-text 契约 token，与危险色板同源。 */
+/* 危险操作：填充危险色，文字用 --on-danger 契约 token。
+   危险动作必须能一眼认出，且与普通主按钮区分开。
+   消费方若不定义 --on-danger，文字色回落到继承色 —— 那是改造前的观感。 */
 .btn-danger {
-  color: var(--danger-text);
-  background: var(--danger-bg);
-  border-color: var(--danger-border);
-  box-shadow: none;
-}
-.btn-danger:hover:not(:disabled) {
   color: var(--on-danger);
   background: var(--danger-text);
-  border-color: var(--danger-text);
+  border: 1px solid transparent;
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger);
+  border-color: var(--danger);
 }
 .btn-outline:hover:not(:disabled) {
   background: var(--card-hover);
@@ -474,7 +473,7 @@ html[data-mobile-section] [data-mobile-panel]:not(#version) { scroll-margin-top:
 .card-title-left {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: var(--card-title-left-gap);
   min-width: 0;
 }
 /* 图标尺寸用 :where() 降特异性：KimiCode 的移动端标题图标是 16px，
