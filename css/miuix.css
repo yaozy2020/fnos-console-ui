@@ -275,7 +275,7 @@ html[data-ui-style="miuix"] #toast {
   html[data-ui-style="miuix"] .btn-xs.icon-button {
     border-block: 1px solid transparent;
   }
-  html[data-ui-style="miuix"] .card-title .btn-xs {
+  html[data-ui-style="miuix"] .card-title > .btn-xs {
     margin-block: -6px;
   }
   html[data-ui-style="miuix"] .btn-outline.btn-xs {
