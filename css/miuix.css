@@ -269,6 +269,12 @@ html[data-ui-style="miuix"] #toast {
     border-radius: 16px;
     background-clip: padding-box;
   }
+  /* 图标按钮只有 44px 宽，6px 透明边框会把内容盒挤到 32px，
+     图标几乎贴边；透明边框只适合带文字的按钮。 */
+  html[data-ui-style="miuix"] .icon-button,
+  html[data-ui-style="miuix"] .btn-xs.icon-button {
+    border-block: 1px solid transparent;
+  }
   html[data-ui-style="miuix"] .card-title .btn-xs {
     margin-block: -6px;
   }
