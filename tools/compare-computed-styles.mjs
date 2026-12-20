@@ -8,7 +8,8 @@
  *
  * 用法：node tools/compare-computed-styles.mjs <基准HTML> <对照HTML> [输出JSON]
  */
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { chromium } from 'playwright'
 
 const [baselineHtml, candidateHtml, outputJson] = process.argv.slice(2)
@@ -17,8 +18,15 @@ if (!baselineHtml || !candidateHtml) {
   process.exit(1)
 }
 
-const ORIGIN = 'http://qwenpaw.test'
-const PREFIX = '/app/qwenpaw/'
+/** 静态资源目录：多文件构建的 index.html 会引用同目录下的 assets/。 */
+const ASSET_DIR = process.env.COMPARE_ASSET_DIR || ''
+
+const ORIGIN = process.env.COMPARE_ORIGIN || 'http://qwenpaw.test'
+const PREFIX = process.env.COMPARE_PREFIX || '/app/qwenpaw/'
+const STYLE_KEY = process.env.COMPARE_STYLE_KEY || 'qwenpaw_ui_style_v1'
+const THEME_KEY = process.env.COMPARE_THEME_KEY || 'qwenpaw_theme_v2'
+/** API 替身的分组前缀：QwenPaw 用 qp，KimiCode 用 kc。 */
+const API_SCOPE = process.env.COMPARE_API_SCOPE || 'qp'
 
 /** 组合矩阵：两套风格 × 深浅主题 × 三个视口。 */
 const COMBINATIONS = []
@@ -31,32 +39,73 @@ for (const uiStyle of ['fnos', 'miuix']) {
 }
 
 /* 控制台页面依赖后端数据；用最小替身让页面进入可渲染的稳定态。 */
+/* 两个消费方的 API 结构不同：QwenPaw 用 status/versions/install 等，
+   KimiCode 用 status/providers/models/project/web-access 等。
+   键是 API 路径去掉 /api/ 前缀后的部分。 */
 const ROUTES = {
-  'status': { success: true, installed: true, running: true, version: '2.3.0', pid: 1234, service_port: 8000, uptime: 3600, cpu: 12.5, mem_kb: 104857600, degraded: false, autostart_paused: false },
-  'versions': { success: true, latest_stable: '2.3.0', recommended_version: '2.3.0', versions: [{ version: '2.3.0', is_beta: false }, { version: '2.4.0b1', is_beta: true }] },
-  'install': { success: true, upgrading: false, running: false, seq: 0, instance: 'worker-a', phase: 'idle' },
-  'logs': { success: true, lines: ['服务日志第一行', '服务日志第二行'] },
-  'proxy': { success: true, port: 43126, public: false },
+  /* KimiCode */
+  'kc/status': {
+    owner: { uid: 0, username: 'admin' },
+    current_user: { uid: 0, username: 'admin' },
+    authenticated: true,
+    service: 'running',
+    project: { path: '/vol1/1000/demo', writable: true, authorized: true },
+    projects: [{ path: '/vol1/1000/demo', writable: true, authorized: true }],
+    kimi_version: '2.10.1',
+    engine_installed: true,
+    error: null,
+    native_web: true,
+    web_source: 'native',
+    workspace_available: true,
+    workspace_message: null,
+    setup_completed: true,
+    startup: 'follow',
+  },
+  'kc/providers': { providers: [] },
+  'kc/models': { models: [] },
+  'kc/project': { project_dirs: ['/vol1/1000/demo'] },
+  'kc/web-access': { enabled: false, port: 0, listening_port: null, auth_enabled: false, password_configured: false, error: null },
+  'kc/logs': { lines: [] },
+  'kc/service/startup': { startup: 'follow' },
+  'kc/auth/device': { status: 'idle', expires_in: null },
+  /* QwenPaw */
+  'qp/status': { success: true, installed: true, running: true, version: '2.3.0', pid: 1234, service_port: 8000, uptime: 3600, cpu: 12.5, mem_kb: 104857600, degraded: false, autostart_paused: false },
+  'qp/versions': { success: true, latest_stable: '2.3.0', recommended_version: '2.3.0', versions: [{ version: '2.3.0', is_beta: false }, { version: '2.4.0b1', is_beta: true }] },
+  'qp/install': { success: true, upgrading: false, running: false, seq: 0, instance: 'worker-a', phase: 'idle' },
+  'qp/logs': { success: true, lines: ['服务日志第一行', '服务日志第二行'] },
+  'qp/proxy': { success: true, port: 43126, public: false },
 }
 
-async function capture(browser, html, combo) {
+async function capture(browser, html, combo, assetDir) {
   const context = await browser.newContext({ viewport: { width: combo.width, height: combo.height }, deviceScaleFactor: 1 })
   await context.addCookies([{ name: 'qwenpaw_csrf', value: 'test-token', url: ORIGIN }])
   const page = await context.newPage()
-  await page.addInitScript(({ uiStyle, theme }) => {
-    localStorage.setItem('qwenpaw_ui_style_v1', uiStyle)
-    localStorage.setItem('qwenpaw_theme_v2', theme)
+  await page.addInitScript(({ uiStyle, theme, STYLE_KEY, THEME_KEY }) => {
+    localStorage.setItem(STYLE_KEY, uiStyle)
+    localStorage.setItem(THEME_KEY, theme)
   }, { uiStyle: combo.uiStyle, theme: combo.theme })
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url())
     if (url.pathname === PREFIX) return route.fulfill({ contentType: 'text/html', body: html })
-    for (const [name, payload] of Object.entries(ROUTES)) {
-      if (url.pathname.includes(`/api/${name}`)) {
-        return route.fulfill({ json: payload })
-      }
-    }
-    if (url.pathname.includes('/api/')) {
+    const apiPath = url.pathname.split('/api/')[1]
+    if (apiPath) {
+      const scope = API_SCOPE
+      const key = `${scope}/${apiPath}`
+      const payload = ROUTES[key] ?? ROUTES[`${scope}/${apiPath.split('/')[0]}`]
+      if (payload) return route.fulfill({ json: payload })
       return route.fulfill({ json: { success: true } })
+    }
+    /* 静态资源放行：多文件构建的 index.html 会引用同目录下的 assets/。
+       构建产物目录由 assetDir 指定，缺失时原样放行（单文件构建无需资源）。 */
+    if (url.pathname.startsWith('/assets/') || /\.(js|css|png|svg|woff2?)$/.test(url.pathname)) {
+      if (!assetDir) return route.continue()
+      /* 资源 URL 带应用前缀（如 /app/kimicode/assets/x.js），构建目录里是 assets/x.js。 */
+      const segments = url.pathname.split('/').filter(Boolean)
+      const relative = segments.slice(PREFIX.split('/').filter(Boolean).length).join('/')
+      const file = join(assetDir, relative)
+      if (!existsSync(file)) return route.continue()
+      const type = file.endsWith('.css') ? 'text/css' : file.endsWith('.js') ? 'text/javascript' : 'application/octet-stream'
+      return route.fulfill({ contentType: type, body: readFileSync(file) })
     }
     return route.fulfill({ contentType: 'text/html', body: '<html><body></body></html>' })
   })
@@ -97,8 +146,8 @@ async function capture(browser, html, combo) {
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] })
 const report = []
 for (const combo of COMBINATIONS) {
-  const before = await capture(browser, readFileSync(baselineHtml, 'utf8'), combo)
-  const after = await capture(browser, readFileSync(candidateHtml, 'utf8'), combo)
+  const before = await capture(browser, readFileSync(baselineHtml, 'utf8'), combo, dirname(baselineHtml))
+  const after = await capture(browser, readFileSync(candidateHtml, 'utf8'), combo, dirname(candidateHtml))
   const key = (node) => `${node.tag}#${node.id}.${node.cls}`
   const beforeMap = new Map(before.map((n) => [key(n), n]))
   const afterMap = new Map(after.map((n) => [key(n), n]))

@@ -216,15 +216,6 @@ header {
   #consoleRoot > header { grid-area: 1 / 2; }
   #consoleRoot > .section-nav { grid-column: 1; grid-row: 1 / 3; position: sticky; top: var(--sp-5); min-height: calc(100vh - 2 * var(--sp-5)); }
   #consoleRoot > .main-content { grid-area: 2 / 2; }
-.rail-brand {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 10px 0 20px;
-  margin-bottom: 10px;
-  border-bottom: 1px solid var(--divider);
-}
   .rail-brand-icon {
     display: inline-flex;
     align-items: center;
@@ -457,7 +448,7 @@ html[data-mobile-section] [data-mobile-panel]:not(#version) { scroll-margin-top:
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-2);
-  font-size: var(--fs-title3);
+  font-size: var(--fs-title4);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--text-main);

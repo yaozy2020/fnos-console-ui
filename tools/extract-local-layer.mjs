@@ -36,6 +36,8 @@ const SHARED = ['css/base.css', 'css/miuix.css', 'css/fnos.css']
  * 而不是自己写 --danger-text。
  */
 const SHARED_TAKES_OVER = new Set([
+  '.btn-primary|color',
+  '.btn-primary:hover:not(:disabled)|color',
   '.btn-danger|background',
   '.btn-danger|color',
   '.btn-danger:hover:not(:disabled)|color',
