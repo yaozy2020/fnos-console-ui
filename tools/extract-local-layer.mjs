@@ -102,7 +102,9 @@ function finalValue(entries, property) {
   return value
 }
 
-const [input, output] = process.argv.slice(2)
+const argv = process.argv.slice(2)
+const sharedLast = argv.includes('--shared-last')
+const [input, output] = argv.filter((a) => !a.startsWith('--'))
 if (!input || !output) {
   console.error('用法：node tools/extract-local-layer.mjs <消费方样式表> <输出路径>')
   process.exit(1)
@@ -143,6 +145,7 @@ for (const [key, entries] of consumerMap) {
       const consumerFinal = finalValue(entries, prop)
       const sharedFinal = finalValue(sharedEntries, prop)
       if (consumerFinal === sharedFinal) continue
+      if (sharedLast) continue
       if (SHARED_TAKES_OVER.has(`${entry.selector}|${prop}`)) continue
       mark(keepByRule, entry, prop, consumerFinal)
     }
