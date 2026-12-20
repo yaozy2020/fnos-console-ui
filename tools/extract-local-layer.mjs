@@ -143,10 +143,10 @@ function collect(ast) {
     const decls = {}
     rule.nodes.forEach((node) => {
       if (node.type !== 'decl') return
-      decls[node.prop] = { value: node.value, shorthand: false }
+      decls[node.prop] = { value: node.value, shorthand: false, important: Boolean(node.important) }
       for (const long of expandProps(node.prop)) {
         if (long === node.prop) continue
-        decls[long] = { value: node.value, shorthand: true, from: node.prop }
+        decls[long] = { value: node.value, shorthand: true, from: node.prop, important: Boolean(node.important) }
       }
     })
     if (!Object.keys(decls).length) return
@@ -166,8 +166,17 @@ function collect(ast) {
  */
 function finalValue(entries, property) {
   let value
+  let hasImportant = false
   for (const entry of entries) {
-    if (property in entry.decls) value = entry.decls[property].value
+    if (!(property in entry.decls)) continue
+    const decl = entry.decls[property]
+    /* important 声明不受层叠顺序影响，只看特异性。 */
+    if (decl.important && !hasImportant) {
+      value = decl.value
+      hasImportant = true
+    } else if (!hasImportant) {
+      value = decl.value
+    }
   }
   return value
 }
@@ -270,8 +279,17 @@ for (const [key, entries] of consumerMap) {
       /* 消费方这一组里该属性的最终值与最高特异性。 */
       const consumerFinal = finalValue(entries, prop)
       const consumerSpec = maxSpec(entries, prop)
+      /* 消费方用了 !important 而共享层没有：这条声明谁也压不住，必须保留。 */
+      const consumerImportant = entries.some(
+        (e) => e.decls[prop]?.important && !sharedEntries.some((se) => se.decls[prop]?.important),
+      )
 
       if (SHARED_TAKES_OVER.has(`${entry.selector}|${prop}`)) continue
+
+      if (consumerImportant) {
+        mark(keepByRule, entry, prop, consumerFinal)
+        continue
+      }
 
       if (sharedSpec >= consumerSpec) {
         /* 共享层的特异性不低于消费方：消费方原本排在共享层之前时，
@@ -291,7 +309,7 @@ function mark(map, entry, prop, value) {
   if (!map.has(entry.rule)) map.set(entry.rule, { selectors: new Set(), decls: new Map() })
   const record = map.get(entry.rule)
   record.selectors.add(entry.selector)
-  record.decls.set(prop, value)
+  record.decls.set(prop, { value, important: Boolean(entry.decls[prop]?.important) })
 }
 
 /* 主题 token 块由消费方的主题文件承担，不进本地层。 */
@@ -327,7 +345,7 @@ for (const ast of asts) {
     const selector = [...record.selectors].join(',')
     if (THEME_SELECTORS.has(selector)) return
     const clone = postcss.rule({ selector })
-    for (const [prop, value] of record.decls) clone.append(postcss.decl({ prop, value }))
+    for (const [prop, info] of record.decls) clone.append(postcss.decl({ prop, value: info.value, important: info.important }))
     containerFor(atRuleChain(rule)).append(clone)
     kept += 1
   })
