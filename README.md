@@ -214,6 +214,19 @@ polling.destroy()
 - 刷新抛错只记日志，不中断轮询。
 - `isHidden` 与 `onError` 可覆盖，测试里可注入假的时钟与隐藏状态。
 
+### 为什么没有 MiBus
+
+交接时列过一项「MiBus 事件总线」，实际调研后没有做：
+
+- QwenPaw 的跨组件通信是 `provide` / `inject`（`panelKey` + `usePanel()`），
+  单向下发，没有广播场景。
+- KimiCode 的跨组件通信是标准的 props / emit，父子之间单向。
+- 两个应用都没有"任意两层之间互相通知"的需求，加一个全局总线只会把
+  隐式依赖写得更散。
+
+真出现跨层广播的需求时再引入，且优先考虑 Vue 的 provide / inject ——
+它有明确的依赖方向，比全局总线好追。
+
 ### 与 miuix-vue 的关系
 
 [YuKongA/miuix-vue](https://github.com/YuKongA/miuix-vue) 是同生态的 Vue 3 Miuix 组件库，
