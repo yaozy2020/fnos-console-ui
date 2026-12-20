@@ -103,7 +103,11 @@ async function trace(browser, html, assetDir, label) {
   await context.close()
 }
 
-const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] })
+/* 浏览器可执行文件：环境变量优先，其次 Playwright 自带的下载。
+   本机 Playwright 版本与已下载的浏览器未必匹配，指定系统 chromium 更稳。 */
+const launchOptions = { headless: true, args: ['--no-sandbox'] }
+if (process.env.COMPARE_CHROMIUM) launchOptions.executablePath = process.env.COMPARE_CHROMIUM
+const browser = await chromium.launch(launchOptions)
 await trace(browser, readFileSync(baselineHtml, 'utf8'), dirname(baselineHtml), '基线')
 await trace(browser, readFileSync(candidateHtml, 'utf8'), dirname(candidateHtml), '对照')
 await browser.close()

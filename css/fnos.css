@@ -15,7 +15,7 @@
    消费方主题层是 html[data-ui-style="fnos"][data-theme="light"]，同样是
    (0,2,1)，但本文件在消费方之后加载，靠顺序决胜。几何是风格层的职责，
    消费方主题层只该提供颜色。 */
-html[data-ui-style="fnos"][data-theme] {
+html[data-ui-style="fnos"]:where([data-theme]) {
   --r-xs: 6px;
   --r-sm: 8px;
   --r-md: 12px;
@@ -201,7 +201,7 @@ html[data-ui-style="fnos"] #toast {
 
 /* 移动端：底部标签栏保持系统原生的直角贴边，不做悬浮胶囊 */
 @media (max-width: 768px) {
-  html[data-ui-style="fnos"][data-theme] {
+  html[data-ui-style="fnos"]:where([data-theme]) {
     --card-radius: var(--r-md);
     --card-padding-block: 14px;
     --card-padding-inline: 16px;
