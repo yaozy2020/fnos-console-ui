@@ -318,15 +318,21 @@ button:active,
   font-size: var(--fs-footnote1);
   border-radius: var(--r-xs);
 }
-/* 图标按钮：透明底，命中区由内容撑开。 */
+/* 图标按钮：透明底，命中区由内容撑开。
+   与 .btn-sm / .btn-xs 同时出现时，内边距取尺寸档的值 —— 尺寸档描述的是
+   按钮的尺寸，图标按钮只该管外观。靠层叠顺序不可靠（打包会重排规则），
+   这里用 :not() 排除。 */
 .icon-button {
   min-width: 30px;
-  padding: 0 6px;
   border-radius: var(--r-xs);
   background: transparent;
   border-color: transparent;
   color: var(--text-muted);
   box-shadow: none;
+}
+/* 内边距只在不与尺寸档同时出现时由图标按钮决定。 */
+.icon-button:not(.btn-sm):not(.btn-xs) {
+  padding: 0 6px;
 }
 .icon-button:hover:not(:disabled) {
   background: var(--nav-hover-bg);
