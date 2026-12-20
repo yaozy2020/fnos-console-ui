@@ -123,6 +123,13 @@ const source = readFileSync(resolve(root, input), 'utf8')
 const ast = postcss.parse(source, { from: input })
 const consumerMap = collect(ast)
 
+/* 共享层出现过的选择器集合（不分 at-rule 上下文）：--shared-last 用它判断
+   消费方声明是否原本就被共享层覆盖。 */
+const sharedHasSelectorAnywhere = new Set()
+for (const [key, entries] of sharedMap) {
+  for (const entry of entries) sharedHasSelectorAnywhere.add(entry.selector)
+}
+
 /**
  * 逐「上下文|选择器」判定：消费方与共享层的最终值不同才需要保留。
  * 需要保留时写消费方的最终值 —— 那是消费方原本呈现的样子。
@@ -138,14 +145,18 @@ for (const [key, entries] of consumerMap) {
     for (const [prop, value] of Object.entries(entry.decls)) {
       compared += 1
       if (!sharedProps.has(prop)) {
-        /* 共享层完全没有这个属性，消费方必须自己写。 */
-        mark(keepByRule, entry, prop, value)
+        /* 共享层完全没有这个属性，消费方必须自己写。
+           但 --shared-last 下，共享层只要有同名选择器就够了：消费方整条规则
+           原本就被共享层压住，迁移后不能让它突然生效。 */
+        if (!sharedLast || !sharedHasSelectorAnywhere.has(entry.selector)) {
+          mark(keepByRule, entry, prop, value)
+        }
         continue
       }
       const consumerFinal = finalValue(entries, prop)
       const sharedFinal = finalValue(sharedEntries, prop)
       if (consumerFinal === sharedFinal) continue
-      if (sharedLast) continue
+      if (sharedLast && sharedHasSelectorAnywhere.has(entry.selector)) continue
       if (SHARED_TAKES_OVER.has(`${entry.selector}|${prop}`)) continue
       mark(keepByRule, entry, prop, consumerFinal)
     }
