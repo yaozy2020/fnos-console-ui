@@ -1,0 +1,286 @@
+/* fnos-console-ui · miuix.css
+   Miuix 风格层：几何 token 覆盖 + 结构差异（悬浮胶囊导航、大圆角无描边卡片、胶囊操作、拨动开关）。
+   约定：只描述形状与结构，不包含品牌色；深浅差异通过 --miuix-* token 由主题文件提供。
+   选择器统一以 html[data-ui-style="miuix"] 门控；兼容 Chromium 84 的纯 CSS 写法。 */
+
+html[data-ui-style="miuix"] {
+  --r-xs: 12px;
+  --r-sm: 14px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  /* 卡片圆角取 Miuix 官方 CardDefaults.CornerRadius = 16dp */
+  --card-radius: var(--r-md);
+  --card-padding-block: 20px;
+  --card-padding-inline: 22px;
+  --card-inset: 16px;
+  --nav-radius: var(--r-full);
+  /* 悬浮导航外留白取 FloatingNavigationBarDefaults.HorizontalOutSidePadding = 36dp */
+  --nav-inset: 36px;
+  --card-highlight: none;
+  /* 密度：Miuix 留白比 fnOS 宽 */
+  --row-h: 48px;
+  --ctl-h: 40px;
+  --pad-x: 16px;
+  --pad-row: 18px;
+  --group-gap: 12px;
+  --group-inset: 12px;
+}
+
+/* Miuix 表面、布局与控件语言：无框大标题顶栏、大圆角无描边卡片、胶囊操作、拨动开关 */
+html[data-ui-style="miuix"] header {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 6px 4px 2px;
+}
+html[data-ui-style="miuix"] .brand-info h1 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+html[data-ui-style="miuix"] .header-actions > button,
+html[data-ui-style="miuix"] .header-actions > a {
+  border-radius: var(--r-full);
+}
+html[data-ui-style="miuix"] .section-nav {
+  border-color: transparent;
+  border-radius: var(--nav-radius);
+  gap: 4px;
+  backdrop-filter: blur(25px) saturate(160%);
+  -webkit-backdrop-filter: blur(25px) saturate(160%);
+}
+html[data-ui-style="miuix"] .rail-brand-icon {
+  border-radius: 16px;
+  border-color: transparent;
+}
+html[data-ui-style="miuix"] .section-nav a {
+  min-height: 44px;
+  padding: 0 14px;
+  font-weight: 500;
+}
+html[data-ui-style="miuix"] .section-nav a[aria-current="page"] {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  font-weight: 600;
+}
+html[data-ui-style="miuix"] .card {
+  border-color: transparent;
+  border-radius: var(--card-radius);
+  padding: var(--card-padding-block) var(--card-padding-inline);
+  gap: 16px;
+}
+html[data-ui-style="miuix"] .info-row {
+  min-height: 48px;
+  padding: 11px 0;
+  border-bottom-color: var(--divider);
+}
+html[data-ui-style="miuix"] .info-label {
+  color: var(--text-main);
+  font-weight: 500;
+}
+html[data-ui-style="miuix"] .info-val {
+  color: var(--text-sub);
+}
+html[data-ui-style="miuix"] .stat {
+  border-color: transparent;
+  border-radius: 16px;
+  padding: 15px 16px;
+}
+html[data-ui-style="miuix"] .stat-value {
+  font-size: 20px;
+}
+html[data-ui-style="miuix"] button {
+  min-height: 38px;
+  border-radius: 14px;
+}
+html[data-ui-style="miuix"] .btn-outline {
+  background: var(--token-bg);
+  border-color: transparent;
+  color: var(--text-main);
+}
+html[data-ui-style="miuix"] .btn-outline:hover:not(:disabled) {
+  background: var(--card-hover);
+  border-color: transparent;
+  color: var(--text-main);
+}
+html[data-ui-style="miuix"] .log-level-group {
+  background: var(--token-bg);
+  border-color: transparent;
+  padding: 3px;
+  border-radius: var(--r-full);
+}
+html[data-ui-style="miuix"] .log-level-group .log-level-btn {
+  background: transparent;
+  color: var(--text-sub);
+  border-radius: var(--r-full);
+}
+html[data-ui-style="miuix"] .log-level-btn[aria-pressed="true"] {
+  background: var(--miuix-segment-active-bg);
+  color: var(--miuix-segment-active-fg);
+  box-shadow: var(--miuix-segment-active-shadow);
+}
+/* Miuix 标志性拨动开关（用于设置页 .toggle-row，纯 CSS 兼容 Chromium 84） */
+html[data-ui-style="miuix"] .toggle-row {
+  justify-content: space-between;
+  flex-direction: row-reverse;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 0;
+  color: var(--text-main);
+  font-weight: 500;
+}
+html[data-ui-style="miuix"] .toggle-row input[type="checkbox"] {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  margin-top: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--miuix-switch-off);
+  background-image: none;
+  transition: background-color 0.2s var(--ease-out);
+}
+html[data-ui-style="miuix"] .toggle-row input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--miuix-switch-knob);
+  box-shadow: var(--miuix-switch-knob-shadow);
+  transition: transform 0.2s var(--ease-out);
+}
+html[data-ui-style="miuix"] .toggle-row input[type="checkbox"]:checked {
+  background: var(--primary);
+  background-image: none;
+}
+html[data-ui-style="miuix"] .toggle-row input[type="checkbox"]:checked::after {
+  transform: translateX(20px);
+}
+html[data-ui-style="miuix"] .toggle-row input[type="checkbox"]:indeterminate {
+  background: var(--text-muted);
+  background-image: none;
+}
+html[data-ui-style="miuix"] .toggle-row input[type="checkbox"]:indeterminate::after {
+  transform: translateX(10px);
+}
+html[data-ui-style="miuix"] input[type="checkbox"] {
+  border-radius: 6px;
+}
+html[data-ui-style="miuix"] .modal-input,
+html[data-ui-style="miuix"] .log-search-input {
+  background: var(--token-bg);
+  border: 1.5px solid transparent;
+  border-radius: var(--r-sm);
+}
+html[data-ui-style="miuix"] .modal-input:focus,
+html[data-ui-style="miuix"] .log-search-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+html[data-ui-style="miuix"] .modal-actions button {
+  border-radius: var(--r-full);
+  min-height: 44px;
+}
+html[data-ui-style="miuix"] .about-links a {
+  border-color: transparent;
+  border-radius: var(--r-md);
+}
+html[data-ui-style="miuix"] #toast {
+  border-color: transparent;
+}
+@media (max-width: 768px) {
+  html[data-ui-style="miuix"] {
+    --card-radius: 20px;
+    --card-padding-block: 16px;
+    --card-padding-inline: 16px;
+    --nav-radius: var(--r-full);
+  }
+  html[data-ui-style="miuix"] body {
+    padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+  html[data-ui-style="miuix"] header {
+    padding: 4px 2px 2px;
+  }
+  html[data-ui-style="miuix"] .brand-info h1 {
+    font-size: 21px;
+    font-weight: 700;
+  }
+  html[data-ui-style="miuix"] .header-actions > button,
+  html[data-ui-style="miuix"] .header-actions > a {
+    border-radius: var(--r-full);
+  }
+  html[data-ui-style="miuix"] .header-actions .btn-outline {
+    background: var(--card-bg);
+    border-color: transparent;
+    box-shadow: var(--card-shadow);
+  }
+  html[data-ui-style="miuix"] .terminal-card {
+    padding: 10px 10px;
+    gap: 6px;
+    border-radius: 18px;
+  }
+  /* Miuix 标志性悬浮胶囊底栏 (FloatingNavigationBar) */
+  html[data-ui-style="miuix"] .section-nav {
+    left: max(var(--nav-inset), env(safe-area-inset-left, 0px));
+    right: max(var(--nav-inset), env(safe-area-inset-right, 0px));
+    bottom: calc(var(--nav-inset) + env(safe-area-inset-bottom, 0px));
+    border: 1px solid var(--hairline);
+    box-shadow: var(--shadow-pop);
+  }
+  html[data-ui-style="miuix"] .section-nav a {
+  }
+  }
+/* 移动端紧凑尺寸：视觉高度与触控高度分离。
+   沿用 KimiCode-for-fnOS 1.3.0 已验证的做法——按钮可见 38px（小操作 32px），
+   触控命中区仍保持 44px，既不显得笨重又不牺牲可点性。 */
+@media (max-width: 768px) {
+  html[data-ui-style="miuix"] .btn,
+  html[data-ui-style="miuix"] .btn-sm {
+    min-height: 44px;
+    padding-inline: 10px;
+    border-block: 3px solid transparent;
+    border-radius: 16px;
+    background-clip: padding-box;
+  }
+  html[data-ui-style="miuix"] .btn-xs {
+    min-height: 44px;
+    padding-inline: var(--sp-2);
+    border-block: 6px solid transparent;
+    border-radius: 16px;
+    background-clip: padding-box;
+  }
+  html[data-ui-style="miuix"] .card-title .btn-xs {
+    margin-block: -6px;
+  }
+  html[data-ui-style="miuix"] .btn-outline.btn-xs {
+    color: var(--text-sub);
+  }
+  html[data-ui-style="miuix"] .modal-actions button {
+    min-height: 44px;
+    padding-inline: 12px;
+    border-block: 3px solid transparent;
+    border-radius: 16px;
+    background-clip: padding-box;
+  }
+  /* 行内小操作（如版本行的"下载"）：视觉更紧凑，命中区另算 */
+  html[data-ui-style="miuix"] .engine-row .btn-sm,
+  html[data-ui-style="miuix"] .engine-row .btn-xs {
+    min-width: 44px;
+    min-height: 36px;
+    padding-inline: 10px;
+    border-width: 1px;
+    border-radius: 10px;
+  }
+}
+
+/* 模糊不支持时的不透明降级（遵循 miuix-guidelines blur fallback 规则） */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-ui-style="miuix"] .section-nav {
+    background: var(--card-bg);
+  }
+}
