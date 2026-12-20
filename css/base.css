@@ -66,6 +66,7 @@
      两个消费方的卡片标题字号本就不同（KimiCode 18px、QwenPaw 20px），
      共享层若写死字号，收编就会把其中一个应用的观感改掉。 */
   --card-title-size: var(--fs-title4);
+  --card-title-row-gap: var(--sp-2);
   --card-title-gap: var(--sp-2);
   --card-title-spacing: -0.01em;
   /* 服务日志的默认暗色色板；浅色主题在下方覆盖 */
@@ -307,10 +308,13 @@ button:active,
 .btn-block {
   width: 100%;
 }
-/* 尺寸档：sm 常规行内操作，xs 密集表格内的次级操作。 */
+/* 尺寸档：sm 常规行内操作，xs 密集表格内的次级操作。
+   两个消费方改造前的取值一致（sm 32px/13px，xs 28px/10px），
+   共享层收编时保持不变。 */
 .btn-sm {
-  min-height: 30px;
-  padding: 0 12px;
+  min-height: 32px;
+  padding: 0 13px;
+  font-size: var(--fs-footnote1);
   border-radius: var(--r-xs);
 }
 .btn-xs {
@@ -339,16 +343,19 @@ button:active,
   border-color: var(--card-border);
   color: var(--text-sub);
 }
-/* 危险操作：填充危险色，文字用 --on-danger 契约 token。
-   危险动作必须能一眼认出，且与普通主按钮区分开。 */
+/* 危险操作：浅底红字，描边用危险色。
+   两个消费方改造前的取值一致（浅底红字），共享层收编时保持不变；
+   文字色用 --danger-text 契约 token，与危险色板同源。 */
 .btn-danger {
-  color: var(--on-danger);
-  background: var(--danger-text);
-  border: 1px solid transparent;
+  color: var(--danger-text);
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  box-shadow: none;
 }
 .btn-danger:hover:not(:disabled) {
-  background: var(--danger);
-  border-color: var(--danger);
+  color: var(--on-danger);
+  background: var(--danger-text);
+  border-color: var(--danger-text);
 }
 .btn-outline:hover:not(:disabled) {
   background: var(--card-hover);
@@ -453,7 +460,7 @@ html[data-mobile-section] [data-mobile-panel]:not(#version) { scroll-margin-top:
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--card-title-gap);
+  gap: var(--card-title-row-gap) var(--card-title-gap);
   font-size: var(--card-title-size);
   font-weight: 600;
   letter-spacing: var(--card-title-spacing);
@@ -470,7 +477,9 @@ html[data-mobile-section] [data-mobile-panel]:not(#version) { scroll-margin-top:
   gap: var(--sp-2);
   min-width: 0;
 }
-.card-title-left > svg {
+/* 图标尺寸用 :where() 降特异性：KimiCode 的移动端标题图标是 16px，
+   共享层收编时不能把它的取值改掉。 */
+:where(.card-title-left > svg) {
   flex-shrink: 0;
   width: 18px;
   height: 18px;

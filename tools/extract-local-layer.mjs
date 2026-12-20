@@ -47,9 +47,6 @@ const SHARED = ['css/base.css', 'css/miuix.css', 'css/fnos.css']
 const SHARED_TAKES_OVER = new Set([
   '.btn-primary|color',
   '.btn-primary:hover:not(:disabled)|color',
-  '.btn-danger|background',
-  '.btn-danger|color',
-  '.btn-danger:hover:not(:disabled)|color',
   '.brand-icon|box-shadow',
   '.terminal-body|box-shadow',
   '.upgrade-terminal-body|box-shadow',
@@ -315,41 +312,54 @@ function mark(map, entry, prop, value) {
 /* 主题 token 块由消费方的主题文件承担，不进本地层。 */
 const THEME_SELECTORS = new Set([':root', ':root,html[data-theme="dark"]', 'html[data-theme="light"]'])
 
-const out = postcss.root()
-out.append(postcss.comment({
-  text: '本地层：只放本项目独有的结构差异。\n共享层已提供等价结果的声明在抽取时删除；颜色一律来自主题层的 var(--*)。',
-}))
-
-/** 找到（或创建）与给定 at-rule 链对应的容器。 */
-function containerFor(chain) {
-  let container = out
-  for (const atRule of chain) {
-    const params = atRule.params ?? ''
-    let next = container.nodes.find(
-      (node) => node.type === 'atrule' && node.name === atRule.name && (node.params ?? '') === params,
-    )
-    if (!next) {
-      next = postcss.atRule({ name: atRule.name, params })
-      container.append(next)
-    }
-    container = next
-  }
-  return container
-}
-
+/**
+ * 输出：直接在原 AST 上原地改写，保留规则顺序与 at-rule 嵌套。
+ *
+ * 不能把 media 块里的规则收集到一起再输出 —— 那会改变顶层规则与
+ * media 规则的前后关系。两者特异性相同时靠顺序决胜，顺序变了，
+ * 同特异性的规则谁生效就变了，页面观感随之改变。
+ */
 let kept = 0
 for (const ast of asts) {
   ast.walkRules((rule) => {
     const record = keepByRule.get(rule)
-    if (!record) return
+    if (!record) {
+      /* 没被保留的规则整条删除：共享层已提供等价结果。 */
+      rule.remove()
+      return
+    }
     const selector = [...record.selectors].join(',')
-    if (THEME_SELECTORS.has(selector)) return
-    const clone = postcss.rule({ selector })
-    for (const [prop, info] of record.decls) clone.append(postcss.decl({ prop, value: info.value, important: info.important }))
-    containerFor(atRuleChain(rule)).append(clone)
+    if (THEME_SELECTORS.has(selector)) {
+      rule.remove()
+      return
+    }
+    /* 保留原规则在文件中的位置，只替换声明内容。 */
+    rule.selectors = [...record.selectors]
+    rule.removeAll()
+    for (const [prop, info] of record.decls) {
+      rule.append(postcss.decl({ prop, value: info.value, important: info.important }))
+    }
     kept += 1
   })
+  /* 去掉没有被保留任何规则的空 at-rule。 */
+  ast.walkAtRules((atRule) => {
+    if (atRule.nodes.length === 0) atRule.remove()
+  })
 }
+
+const out = asts[0]
+if (asts.length > 1) {
+  for (const ast of asts.slice(1)) {
+    out.append(postcss.comment({ text: `/* 合并自 ${ast.source?.input?.file ?? '另一份样式表'} */` }))
+    for (const node of ast.nodes) {
+      if (node.type === 'comment') continue
+      out.append(node.clone())
+    }
+  }
+}
+out.prepend(postcss.comment({
+  text: '本地层：只放本项目独有的结构差异。\n共享层已提供等价结果的声明在抽取时删除；颜色一律来自主题层的 var(--*)。',
+}))
 
 writeFileSync(resolve(root, output), out.toString())
 console.log(`比对 ${compared} 处声明，保留 ${kept} 条本地规则`)
