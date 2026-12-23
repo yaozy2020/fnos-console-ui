@@ -1,4 +1,5 @@
 import { ref } from 'vue';
+import { safeStorage } from "./storage.js";
 export function normalizeLocale(value) {
     if (typeof value !== 'string')
         return null;
@@ -59,16 +60,6 @@ export function formatMessage(template, params) {
     if (!params)
         return template;
     return template.replace(/\{(\w+)\}/g, (match, name) => Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match);
-}
-function safeStorage() {
-    if (typeof window === 'undefined')
-        return null;
-    try {
-        return window.localStorage;
-    }
-    catch {
-        return null;
-    }
 }
 function browserDetectedLocale() {
     return detectBrowserLocale(typeof navigator !== 'undefined' ? navigator.languages : null, typeof navigator !== 'undefined' ? navigator.language : null);

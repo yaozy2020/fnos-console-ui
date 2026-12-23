@@ -12,35 +12,39 @@ fnOS 控制台共享 UI 层：品牌中立的**骨架 CSS** + **Miuix 风格层*
 | 骨架层 | `css/base.css` | 结构、控件语言、中性几何 token | 无 |
 | Miuix 风格层 | `css/miuix.css` | 几何 token 覆盖 + 结构差异（悬浮胶囊导航、大圆角无描边卡片、胶囊操作、拨动开关） | 无 |
 | 飞牛原生风格层 | `css/fnos.css` | 贴合 fnOS 系统应用的观感：窄侧栏、细边框小圆角卡片、高密度键值列表、无阴影抬升 | 无 |
-| 品牌 token | 消费方 `styles/theme-*.css` | 完整调色板（深/浅 × 各风格） | 有 |
-| 项目差异 | 消费方 `styles/local-*.css` | 该项目独有的结构差异 | 尽量无 |
+| 品牌 token | 消费方 `styles/theme.css` | 完整调色板（深/浅 × 各风格） | 有 |
+| 项目差异 | 消费方 `styles/local.css` | 该项目独有的结构差异 | 尽量无 |
 
 `css/*.css` 里**没有任何颜色字面量**——颜色一律来自 `var(--*)`，由消费方主题文件提供。
 
 ## 引入顺序（不能改）
 
-共享层提供两套风格层，互斥使用：
+两套风格层（`css/fnos.css`、`css/miuix.css`）分别由 `html[data-ui-style="fnos"]` 与 `html[data-ui-style="miuix"]` 门控，运行时按 `data-ui-style` 互斥命中，并非导入时二选一。支持运行时切换风格的消费方会**同时引入两套风格层**，并与各自的一套 `styles/theme.css`、`styles/local.css` 组合。
+
+当前两个消费方的实际引入顺序如下：
 
 ```ts
-// Miuix 风格（默认）
-import 'fnos-console-ui/css/base.css'
-import 'fnos-console-ui/css/miuix.css'
-import './styles/theme-miuix.css'
-import './styles/local-miuix.css'
-```
-
-```ts
-// 飞牛原生风格
+// QwenPaw-for-fnOS (web/src/main.ts)
+// 本地层排在共享层之后，靠“后者胜出”守住原有层叠结果
 import 'fnos-console-ui/css/base.css'
 import 'fnos-console-ui/css/fnos.css'
-import './styles/theme-fnos.css'
-import './styles/local-fnos.css'
+import 'fnos-console-ui/css/miuix.css'
+import './styles/theme.css'
+import './styles/local.css'
 ```
 
-两套风格层互斥，同一属性不会同时命中。
+```ts
+// KimiCode-for-fnOS (web/src/main.ts)
+// 本地层排在共享层之前，主题层最后用双属性选择器提权覆盖颜色与组件几何 token
+import './styles/local.css'
+import 'fnos-console-ui/css/base.css'
+import 'fnos-console-ui/css/fnos.css'
+import 'fnos-console-ui/css/miuix.css'
+import './styles/theme.css'
+```
 
-本地层必须排在共享层之后：原样式表靠"后者胜出"定胜负，把本地层整体追加到共享层之后才能保持原有层叠结果。
-`local-*.css` 里除本项目差异外，还会带上少量"原本排在它后面的共享规则"的副本，用于守住同样的相对顺序。
+两套风格层在运行时互斥，同一属性不会同时命中（由不变量第 8 条守卫）。
+消费方选择哪种本地层落位方式，取决于抽取 `styles/local.css` 时所依据的层叠基准；引入后不得随意调换相对顺序。
 
 ## 标准
 
@@ -48,9 +52,9 @@ import './styles/local-fnos.css'
 
 | 归谁 | 内容 | 消费方怎么用 |
 | --- | --- | --- |
-| 共享层 | 结构、几何 token（`--r-*` / `--sp-*` / `--fs-*` / `--miuix-*`）、组件与组件内部尺寸（空状态图标、图标按钮命中区、导航与对话框结构） | 只引用，不重复定义；确需覆盖时写进 `styles/local-*.css` |
-| 消费方主题 | 全部颜色与品牌调色板（`styles/theme-*.css`） | 自由 |
-| 消费方本地层 | 该项目独有的结构差异与项目几何覆盖（`styles/local-*.css`） | 自由，但不得复制共享层已有规则 |
+| 共享层 | 结构、几何 token（`--r-*` / `--sp-*` / `--fs-*` / `--miuix-*`）、组件与组件内部尺寸（空状态图标、图标按钮命中区、导航与对话框结构） | 只引用，不重复定义；确需覆盖时写进 `styles/local.css` |
+| 消费方主题 | 全部颜色与品牌调色板（`styles/theme.css`） | 自由 |
+| 消费方本地层 | 该项目独有的结构差异与项目几何覆盖（`styles/local.css`） | 自由，但不得复制共享层已有规则 |
 
 ### 写法标准
 
@@ -137,6 +141,10 @@ const autostart = ref(false)
   <MxSwitch v-model="autostart" aria-label="开机自启" />
 </template>
 ```
+> **TypeScript 配置前提（经根入口导入时）**：根入口 `fnos-console-ui` 直接暴露源码 `src/index.ts`，
+> 其中 `./theme` 与 `./i18n` 使用显式 `.ts` 扩展名相对导入。消费端做类型检查需 TypeScript ≥ 5.7 并在
+> `tsconfig.json` 开启 `"allowImportingTsExtensions": true` 与 `"noEmit": true`（`skipLibCheck` 不能替代，
+> 它只跳过 `.d.ts`）。仅经子路径 `./theme` / `./i18n` / `./toast` / `./polling` 消费编译产物则无此要求。
 
 交互契约（所有组件共同遵守）：
 
@@ -239,25 +247,25 @@ token 体系、动效曲线和组件命名可以参考。本仓库面向 fnOS �
 
 ```bash
 npm install
-npm run check        # 七条不变量
+npm run check        # 八条不变量（其中词典对齐为条件检查）
 npm run typecheck    # vue-tsc --noEmit（组件与模块自身）
-npm test             # 单元测试 + 与 QwenPaw 现有实现的行为对照
+npm test             # 单元测试 + 可选的 QwenPaw 行为对照（通过 QWENPAW_WEB_SRC 指定）
 npm run build:demo   # 构建组件预览页
-npm run verify:demo  # 浏览器验证预览页的渲染与交互
+npm run verify:demo  # 浏览器验证预览页的渲染与交互（支持 PLAYWRIGHT_MODULE / CHROMIUM_PATH）
 ```
 
-`tools/check.mjs` 守卫七条不变量：
+`tools/check.mjs` 守卫八条不变量：
 
 1. `css/*.css` 与 `src/*.vue` 的样式不含颜色字面量（`url(data:...)` 里的图标除外）；
 2. `!important` 只允许出现在 `css/base.css` 的 `[hidden]` 与 `@media (prefers-reduced-motion)` 里，组件样式一律不许用；
-3. 风格层（`css/miuix.css`、`css/fnos.css`）的每条规则都以自己的 `html[data-ui-style="…"]` 门控；
+3. 风格层（`css/miuix.css`、`css/fnos.css`）的每条规则都以各自的 `html[data-ui-style="…"]` 门控；
 4. token 契约与共享层（CSS + 组件）的引用完全一致；带兜底值的 `var(--x, fallback)` 视为组件自持，不进契约；
 5. `package.json` 的 `exports` / `files` 指向的文件真实存在；
 6. `src/index.ts` 的导出面与 `src/*.vue` 一一对应——少导出或多导出都会被查出来；
-7. 两个消费方的词典键必须完全对齐，否则某个语言会漏掉文案。
+7. 词典键对齐（条件检查）：共享层本身不承载业务词典，默认运行会显式报告 `locales: skipped`；仅当存在 `src/locales/{zh-CN,en}.ts` 或显式传入 `--locales-dir` / `CHECK_LOCALES_DIR` 时校验中英文键一致（缺单边或显式目录缺失即报错）；
+8. 两套风格层（`css/miuix.css`、`css/fnos.css`）不得声明同名选择器，防止切换风格时同时命中两套规则。
 
-`test/parity-qwenpaw.test.mjs` 把共享实现与 QwenPaw 已验证的实现放在同一组输入下比对。
-抽离共享层不能改变行为，这条测试是那道闸。
+`test/parity-qwenpaw.test.mjs` 把共享实现与 QwenPaw 已验证的实现放在同一组输入下比对（可通过 `QWENPAW_WEB_SRC` 指定 QwenPaw 的 `web/src` 目录，未设置时默认探测同级 `../QwenPaw-for-fnOS/web/src`；路径不存在时显式 skip 并打印原因）。
 
 组件样式里的 `html[data-ui-style="miuix"]` 门控写法与 `css/miuix.css` 一致：两套风格共用组件，差异只体现在 token 与几何上。
 
@@ -334,7 +342,3 @@ node tools/extract-local-layer.mjs --shared-dir <参照版本目录> <消费方�
 ## 许可
 
 Apache-2.0，来源与归属见 [NOTICE](./NOTICE)。
-
-## console/ — QwenPaw fnOS 控制台前端
-
-`console/` 是 fpk 外壳（QwenPaw for fnOS）的管理控制台完整前端源码（Vue 3 + 骨架/Miuix 共享层），构建脚本与测试同仓。Rust 监管进程与接口见 [QwenPaw-for-fnOS](https://github.com/yaozy2020/QwenPaw-for-fnOS)。

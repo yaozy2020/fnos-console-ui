@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { safeStorage } from './storage.ts'
 
 /**
  * 共享多语言模块。
@@ -101,15 +102,6 @@ export function formatMessage(
   return template.replace(/\{(\w+)\}/g, (match, name: string) =>
     Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match,
   )
-}
-
-function safeStorage(): Storage | null {
-  if (typeof window === 'undefined') return null
-  try {
-    return window.localStorage
-  } catch {
-    return null
-  }
 }
 
 function browserDetectedLocale(): Locale {

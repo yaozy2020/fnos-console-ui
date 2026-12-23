@@ -1,21 +1,45 @@
-// 共享层自检：node tools/check.mjs
-// 守卫本仓库对外承诺的不变量：
+// 共享层自检：node tools/check.mjs [--locales-dir <path>]
+// 守卫本仓库对外承诺的八条不变量：
 //   1. css/*.css 与 src/*.vue 的样式不含任何颜色字面量（颜色只能来自主题文件提供的 var(--*)）
 //   2. !important 只允许出现在 css/base.css 的 [hidden] 与 @media (prefers-reduced-motion) 里
-//   3. css/miuix.css 的每条规则都以 html[data-ui-style="miuix"] 门控
+//   3. 风格层（css/miuix.css、css/fnos.css）的每条规则都以各自的 html[data-ui-style="…"] 门控
 //   4. 共享层（CSS + 组件）引用但未定义的 token 必须与 tokens.contract.json 完全一致（不多不少）；
 //      带兜底值的 var(--x, fallback) 视为组件自持，不进契约
 //   5. package.json 的 exports / files 指向的文件真实存在
 //   6. 组件导出面与 src/*.vue 一一对应（少导出或多导出的组件都会被发现）
-//   7. 两个消费方的词典键必须完全对齐（否则某个语言会漏掉文案）
+//   7. 词典键对齐（条件检查）：共享层本身不带业务词典，仅当存在 src/locales/{zh-CN,en}.ts
+//      或显式传入 --locales-dir / CHECK_LOCALES_DIR 时执行；只存在单边或显式目录缺失则报错，
+//      默认仓库下不存在时显式报告 skipped，不静默忽略
+//   8. 两套风格层（css/miuix.css、css/fnos.css）不得声明同名选择器，避免切换风格时同时命中
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const problems = []
 const warnings = []
+
+let explicitLocalesDir = process.env.CHECK_LOCALES_DIR?.trim() || ''
+for (let i = 2; i < process.argv.length; i += 1) {
+  const arg = process.argv[i]
+  if (arg === '--locales-dir') {
+    const next = process.argv[i + 1]
+    if (!next || next.startsWith('--') || !next.trim()) {
+      console.error('错误: --locales-dir 缺少目录路径参数（用法: --locales-dir <path> 或 --locales-dir=<path>）')
+      process.exit(1)
+    }
+    explicitLocalesDir = next.trim()
+    i += 1
+  } else if (arg.startsWith('--locales-dir=')) {
+    const value = arg.slice('--locales-dir='.length).trim()
+    if (!value) {
+      console.error('错误: --locales-dir 缺少目录路径参数（用法: --locales-dir <path> 或 --locales-dir=<path>）')
+      process.exit(1)
+    }
+    explicitLocalesDir = value
+  }
+}
 
 const CSS_FILES = ['css/base.css', 'css/miuix.css', 'css/fnos.css']
 /** 风格层必须整体门控在自己的 data-ui-style 上，避免两套风格同时命中。 */
@@ -106,14 +130,14 @@ for (const name of componentFiles) {
 
 // 4. token 契约
 const contractPath = join(root, 'tokens.contract.json')
+const needed = new Set(
+  [...referenced, ...componentReferenced].filter((token) => !defined.has(token) && !componentLocal.has(token)),
+)
 if (!existsSync(contractPath)) {
   problems.push('tokens.contract.json: 文件不存在')
 } else {
   const contract = JSON.parse(readFileSync(contractPath, 'utf8'))
   const declared = new Set([...contract.required, ...contract.optional])
-  const needed = new Set(
-    [...referenced, ...componentReferenced].filter((token) => !defined.has(token) && !componentLocal.has(token)),
-  )
   for (const token of needed) {
     if (!declared.has(token)) problems.push(`tokens.contract.json: 缺少共享层引用的 ${token}`)
   }
@@ -155,26 +179,38 @@ for (const name of exported) {
   }
 }
 
-// 7. 词典键对齐：两个语言的键必须一一对应
-//    共享层本身不带业务文案，这条针对消费方接入时提供的词典。
-const DICT_FILES = ['src/locales/zh-CN.ts', 'src/locales/en.ts']
-const dictFiles = DICT_FILES.filter((rel) => existsSync(join(root, rel)))
-if (dictFiles.length === 2) {
-  const keySets = dictFiles.map((rel) => {
-    const source = readFileSync(join(root, rel), 'utf8')
+// 7. 词典键对齐（条件检查）：两个语言的键必须一一对应。
+//    共享层本身不带业务文案，默认检查 src/locales；消费方可通过 --locales-dir 或 CHECK_LOCALES_DIR 指定目录。
+const DICT_NAMES = ['zh-CN.ts', 'en.ts']
+const localesDir = explicitLocalesDir ? resolve(explicitLocalesDir) : join(root, 'src/locales')
+const presentDicts = DICT_NAMES.filter((name) => existsSync(join(localesDir, name)))
+let localesStatus = 'skipped (共享层无本地词典 src/locales/{zh-CN,en}.ts；消费方可传 --locales-dir 或 CHECK_LOCALES_DIR)'
+if (presentDicts.length === DICT_NAMES.length) {
+  const keySets = DICT_NAMES.map((name) => {
+    const source = readFileSync(join(localesDir, name), 'utf8')
     return new Set([...source.matchAll(/^\s*"([^"]+)":\s*"/gm)].map((m) => m[1]))
   })
   const [first, ...rest] = keySets
   for (const [index, other] of rest.entries()) {
     const missing = [...first].filter((key) => !other.has(key))
     const extra = [...other].filter((key) => !first.has(key))
+    const label = join(localesDir, DICT_NAMES[index + 1])
     if (missing.length) {
-      problems.push(`${DICT_FILES[index + 1]}: 缺少 ${missing.length} 个键（${missing.slice(0, 3).join(', ')}）`)
+      problems.push(`${label}: 缺少 ${missing.length} 个键（${missing.slice(0, 3).join(', ')}）`)
     }
     if (extra.length) {
-      problems.push(`${DICT_FILES[index + 1]}: 多出 ${extra.length} 个键（${extra.slice(0, 3).join(', ')}）`)
+      problems.push(`${label}: 多出 ${extra.length} 个键（${extra.slice(0, 3).join(', ')}）`)
     }
   }
+  localesStatus = `checked (${localesDir})`
+} else if (explicitLocalesDir) {
+  const missingFiles = DICT_NAMES.filter((name) => !existsSync(join(localesDir, name)))
+  problems.push(`locales 目录 ${localesDir} 缺少词典文件: ${missingFiles.join(', ')}`)
+  localesStatus = `missing (${localesDir})`
+} else if (presentDicts.length > 0) {
+  const missingFiles = DICT_NAMES.filter((name) => !existsSync(join(localesDir, name)))
+  problems.push(`src/locales 词典不完整，缺少: ${missingFiles.join(', ')}`)
+  localesStatus = `incomplete (${localesDir})`
 }
 
 // 8. 两套风格层不得声明同名选择器，否则切换风格时会同时命中两套规则
@@ -201,8 +237,9 @@ if (styleA && styleB) {
   }
 }
 
-console.log(`checked: ${CSS_FILES.join(', ')}, ${componentFiles.length} component(s)`)
-console.log(`tokens: ${defined.size} defined in shared, ${referenced.size + componentReferenced.size - defined.size} required from theme`)
+console.log(`checked: ${CSS_FILES.join(', ')}, ${componentFiles.length} component(s), 8 invariants`)
+console.log(`tokens: ${defined.size} defined in shared, ${needed.size} required/optional from theme`)
+console.log(`locales: ${localesStatus}`)
 for (const w of warnings) console.log(`  ~ ${w}`)
 if (problems.length) {
   console.log(`\n${problems.length} problem(s):`)

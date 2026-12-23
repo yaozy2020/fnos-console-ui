@@ -2,3 +2,5 @@ node_modules/
 .DS_Store
 dist-demo/
 demo/shot-*.png
+.work/
+.work-empty/

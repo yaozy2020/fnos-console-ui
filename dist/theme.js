@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue';
+import { safeStorage } from "./storage.js";
 export function parseThemeMode(value) {
     return value === 'light' || value === 'dark' ? value : 'system';
 }
@@ -56,16 +57,6 @@ export function resolveTheme(mode, systemDark) {
  */
 export function nextThemeMode(mode, systemDark) {
     return resolveTheme(mode, systemDark) === 'dark' ? 'light' : 'dark';
-}
-function safeStorage() {
-    if (typeof window === 'undefined')
-        return null;
-    try {
-        return window.localStorage;
-    }
-    catch {
-        return null;
-    }
 }
 function detectSystemDark(mediaQuery) {
     try {

@@ -1,19 +1,73 @@
 // 组件预览页的浏览器验证：检查渲染、交互与移动端尺寸。
-const { chromium } = require('/vol2/1000/下载/qwenpaw/QwenPaw-for-fnOS/web/node_modules/playwright')
 const http = require('node:http')
 const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
 
-const root = '/vol2/1000/下载/fnos-console-ui-work'
+function loadPlaywright() {
+  const custom = process.env.PLAYWRIGHT_MODULE?.trim()
+  if (custom) {
+    try {
+      return require(custom)
+    } catch (error) {
+      console.error(`无法加载 PLAYWRIGHT_MODULE=${custom}: ${error.message}`)
+      process.exit(1)
+    }
+  }
+  for (const name of ['playwright', 'playwright-core']) {
+    try {
+      return require(name)
+    } catch {
+      // Try next candidate
+    }
+  }
+  console.error('未找到 playwright 或 playwright-core：请先运行 npm install，或通过 PLAYWRIGHT_MODULE 指定模块路径。')
+  process.exit(1)
+}
+
+async function launchChromium(chromium) {
+  const explicit = (process.env.CHROMIUM_PATH || process.env.COMPARE_CHROMIUM || '').trim()
+  if (explicit) {
+    if (!fs.existsSync(explicit)) {
+      throw new Error(`指定的 Chromium 可执行文件不存在: ${explicit}（请检查 CHROMIUM_PATH / COMPARE_CHROMIUM）`)
+    }
+    return chromium.launch({ executablePath: explicit, args: ['--no-sandbox'] })
+  }
+  try {
+    return await chromium.launch({ args: ['--no-sandbox'] })
+  } catch (defaultError) {
+    const candidates = ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome']
+    let lastError = defaultError
+    for (const candidate of candidates) {
+      if (!fs.existsSync(candidate)) continue
+      try {
+        return await chromium.launch({ executablePath: candidate, args: ['--no-sandbox'] })
+      } catch (err) {
+        lastError = err
+      }
+    }
+    throw new Error(
+      `无法启动 Chromium（Playwright 默认浏览器与系统 Chromium 均不可用）：${lastError.message}\n` +
+      '请运行 npx playwright install chromium，或通过 CHROMIUM_PATH 指定可执行文件路径。',
+      { cause: lastError },
+    )
+  }
+}
+
+const { chromium } = loadPlaywright()
+const root = path.resolve(__dirname, '..')
 const dist = path.join(root, 'dist-demo')
+if (!fs.existsSync(path.join(dist, 'components.html'))) {
+  console.error(`预览产物不存在: ${path.join(dist, 'components.html')}，请先运行 npm run build:demo。`)
+  process.exit(1)
+}
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' }
 
 // file:// 下 ES module 会被 CORS 拦截，因此用本地静态服务提供预览产物。
 const server = http.createServer((req, res) => {
   const rel = decodeURIComponent((req.url ?? '/').split('?')[0])
-  const file = path.join(dist, rel === '/' ? 'components.html' : rel)
-  if (!file.startsWith(dist) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+  const file = path.resolve(dist, '.' + (rel === '/' ? '/components.html' : rel))
+  if (!file.startsWith(dist + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     res.writeHead(404).end('not found')
     return
   }
@@ -22,7 +76,7 @@ const server = http.createServer((req, res) => {
 })
 
 ;(async () => {
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--no-sandbox'] })
+  const browser = await launchChromium(chromium)
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
   const url = `http://127.0.0.1:${server.address().port}/components.html`
   try {

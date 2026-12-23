@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue'
+import { safeStorage } from './storage.ts'
 
 /**
  * 共享主题模块：深浅色 + 风格双轨（Miuix / 飞牛原生）。
@@ -95,15 +96,6 @@ export function resolveTheme(mode: ThemeMode, systemDark: boolean): Theme {
  */
 export function nextThemeMode(mode: ThemeMode, systemDark: boolean): Theme {
   return resolveTheme(mode, systemDark) === 'dark' ? 'light' : 'dark'
-}
-
-function safeStorage(): Storage | null {
-  if (typeof window === 'undefined') return null
-  try {
-    return window.localStorage
-  } catch {
-    return null
-  }
 }
 
 function detectSystemDark(mediaQuery: string): boolean {
