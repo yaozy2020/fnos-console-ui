@@ -1,6 +1,6 @@
 {
   "name": "fnos-console-ui",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "fnOS 控制台共享 UI 层：品牌中立的骨架 CSS + Miuix 风格层 + Vue 3 组件原语",
   "license": "Apache-2.0",
   "type": "module",
@@ -24,6 +24,14 @@
     "./polling": {
       "types": "./dist/polling.d.ts",
       "default": "./dist/polling.js"
+    },
+    "./navigation": {
+      "types": "./dist/navigation.d.ts",
+      "default": "./dist/navigation.js"
+    },
+    "./clipboard": {
+      "types": "./dist/clipboard.d.ts",
+      "default": "./dist/clipboard.js"
     },
     "./css/base.css": "./css/base.css",
     "./css/miuix.css": "./css/miuix.css",

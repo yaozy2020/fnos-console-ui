@@ -17,6 +17,8 @@
     "src/toast.ts",
     "src/id.ts",
     "src/storage.ts",
-    "src/polling.ts"
+    "src/polling.ts",
+    "src/navigation.ts",
+    "src/clipboard.ts"
   ]
 }
