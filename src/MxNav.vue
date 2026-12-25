@@ -193,6 +193,14 @@ function onKeydown(event: KeyboardEvent, index: number) {
   line-height: 1.5;
 }
 
+/* 系统开启"减少透明度"时去掉背景模糊 */
+@media (prefers-reduced-transparency: reduce) {
+  .mx-nav {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
 /* miuix：悬浮胶囊侧栏 */
 html[data-ui-style="miuix"] .mx-nav {
   gap: 4px;

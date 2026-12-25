@@ -197,6 +197,13 @@ function toastStyle(id: number): Record<string, string> | undefined {
     transition: none;
   }
 }
+/* 系统开启"减少透明度"时去掉背景模糊，底色保持不透明 */
+@media (prefers-reduced-transparency: reduce) {
+  .mx-toast {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
 
 /* fnos：Toast 用小圆角 */
 html[data-ui-style="fnos"] .mx-toast {
