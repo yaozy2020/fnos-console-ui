@@ -64,6 +64,7 @@ import './styles/theme.css'
 - **提示**：轻量提示统一 `useToast().push({ message, tone, timeout, action })` + 根部挂一次 `<MxToasts />`；只有常驻进度 / 忙碌态才写项目自己的固定条。
 - **表单**：`MxField` + `MxInput` / `MxSelect`（`id` / `describedBy` 由 `MxField` 下发）；开关用 `MxSwitch`（`<button role="switch">`，`<label for>` 不生效，可见文案要自己做成可点击元素 + `aria-label`）。
 - **对话框**：`MxDialog`（焦点陷阱、Esc、背景点击、滚动锁定、关闭后归还焦点都由组件负责；窄屏为底部抽屉，可从 grabber / 标题区下滑关闭），不要再用原生 `<dialog>` 或自绘遮罩。
+- **玻璃**：默认关闭。在根节点写 `data-glass="on"` 才启用，只作用于 Miuix 的悬浮胶囊底栏与下拉浮层；色层、描边、模糊半径来自 `--glass-tint` / `--glass-stroke` / `--glass-blur`。系统开启"减少透明度"或浏览器不支持背景模糊时自动回退到不透明表面。
   头部内容用 `#head` 插槽；需要自定义 `aria-labelledby` / `aria-describedby` 时传 `panel-attrs`；
   外部按 class 断言开关状态时加 `keep-mounted`（关闭后保留 DOM、隐藏并去掉 `active` 类）。
 - **组件内部不写语义化地标元素**：卡片头与对话框头一律用 `<div>`，不要用 `<header>` / `<footer>`——

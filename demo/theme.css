@@ -57,6 +57,10 @@
   --miuix-switch-off: rgba(0, 0, 0, 0.16);
   --miuix-switch-knob: #ffffff;
   --miuix-switch-knob-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  /* 玻璃材质：默认关闭，根节点 data-glass="on" 时启用 */
+  --glass-tint: rgba(255, 255, 255, 0.72);
+  --glass-stroke: rgba(255, 255, 255, 0.5);
+  --glass-blur: 20px;
   --miuix-segment-active-bg: var(--card-bg);
   --miuix-segment-active-fg: var(--text-main);
   --miuix-segment-active-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
@@ -125,6 +129,9 @@ html[data-theme="dark"] {
   --miuix-switch-off: rgba(255, 255, 255, 0.18);
   --miuix-switch-knob: #ffffff;
   --miuix-switch-knob-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  --glass-tint: rgba(27, 30, 36, 0.72);
+  --glass-stroke: rgba(255, 255, 255, 0.12);
+  --glass-blur: 20px;
   --miuix-segment-active-bg: #3a3d44;
   --miuix-segment-active-fg: #ffffff;
   --miuix-segment-active-shadow: none;
