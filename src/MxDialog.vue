@@ -32,6 +32,72 @@ defineOptions({ inheritAttrs: false })
 
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 
+// 窄屏抽屉：从 grabber / 标题区向下拖动关闭，松手不够远则回弹。
+const dragging = ref(false)
+const dragOffset = ref(0)
+let dragPointerId: number | null = null
+let dragStartY = 0
+let dragStartAt = 0
+
+function isSheet(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 640px)').matches
+}
+
+function reducedMotion(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+}
+
+function stopDrag(): void {
+  dragging.value = false
+  dragPointerId = null
+  if (typeof window === 'undefined') return
+  window.removeEventListener('pointermove', onPointerMove)
+  window.removeEventListener('pointerup', onPointerUp)
+  window.removeEventListener('pointercancel', onPointerUp)
+}
+
+function onPanelPointerDown(event: PointerEvent): void {
+  if (!props.open || event.pointerType === 'mouse' || !isSheet()) return
+  const target = event.target instanceof Element ? event.target : null
+  if (!target?.closest('.mx-dialog__grabber, .mx-dialog__head')) return
+  if ((panel.value?.scrollTop ?? 0) > 0) return
+  dragging.value = true
+  dragPointerId = event.pointerId
+  dragStartY = event.clientY
+  dragStartAt = Date.now()
+  window.addEventListener('pointermove', onPointerMove, { passive: true })
+  window.addEventListener('pointerup', onPointerUp, { passive: true })
+  window.addEventListener('pointercancel', onPointerUp, { passive: true })
+}
+
+function onPointerMove(event: PointerEvent): void {
+  if (!dragging.value || event.pointerId !== dragPointerId) return
+  const delta = event.clientY - dragStartY
+  // 向下跟手，向上给阻力：抽屉不该被往上推
+  dragOffset.value = delta > 0 ? delta : delta * 0.2
+}
+
+function onPointerUp(event: PointerEvent): void {
+  if (!dragging.value || event.pointerId !== dragPointerId) return
+  const delta = event.clientY - dragStartY
+  const velocity = delta / Math.max(1, Date.now() - dragStartAt)
+  stopDrag()
+  // 距离够大直接关；快速滑动要同时有最小位移，避免手指轻抖误关
+  if (delta > 96 || (delta > 24 && velocity > 0.6)) void dismissBySwipe()
+  else dragOffset.value = 0
+}
+
+async function dismissBySwipe(): Promise<void> {
+  if (reducedMotion()) {
+    close()
+    return
+  }
+  dragOffset.value = panel.value?.getBoundingClientRect().height ?? 320
+  await new Promise((resolve) => setTimeout(resolve, 180))
+  dragOffset.value = 0
+  close()
+}
+
 const panel = ref<HTMLElement | null>(null)
 const titleId = nextId('mx-dialog-title')
 const descId = nextId('mx-dialog-desc')
@@ -102,6 +168,8 @@ watch(() => props.open, async (open) => {
     if (preferred) preferred.focus()
     else panel.value?.focus()
   } else {
+    stopDrag()
+    dragOffset.value = 0
     document.removeEventListener('keydown', onKeydown, true)
     if (locked) {
       document.documentElement.style.overflow = ''
@@ -113,6 +181,7 @@ watch(() => props.open, async (open) => {
 }, { immediate: true })
 
 onBeforeUnmount(() => {
+  stopDrag()
   document.removeEventListener('keydown', onKeydown, true)
   if (locked) {
     document.documentElement.style.overflow = ''
@@ -134,6 +203,9 @@ onBeforeUnmount(() => {
       <div
         ref="panel"
         class="mx-dialog__panel"
+        :class="{ 'is-dragging': dragging }"
+        :style="dragOffset ? { transform: `translateY(${dragOffset}px)` } : undefined"
+        @pointerdown="onPanelPointerDown"
         role="dialog"
         aria-modal="true"
         :aria-labelledby="title ? titleId : undefined"
@@ -272,6 +344,15 @@ onBeforeUnmount(() => {
     border-start-start-radius: var(--r-lg);
     border-start-end-radius: var(--r-lg);
     animation-name: mx-dialog-sheet-in;
+    transition: transform var(--dur-med) var(--ease-out);
+  }
+  .mx-dialog__panel.is-dragging {
+    transition: none;
+  }
+  /* 拖动只从 grabber / 标题区起手，避免与抽屉内滚动打架 */
+  .mx-dialog__grabber,
+  .mx-dialog__head {
+    touch-action: none;
   }
   .mx-dialog__grabber {
     display: block;
@@ -303,6 +384,16 @@ onBeforeUnmount(() => {
 @media (prefers-reduced-motion: reduce) {
   .mx-dialog__panel {
     animation: none;
+    transition: none;
   }
+}
+
+/* fnos：无描边弹窗，关闭按钮小圆角 */
+html[data-ui-style="fnos"] .mx-dialog__panel {
+  border-color: transparent;
+  border-radius: var(--r-lg);
+}
+html[data-ui-style="fnos"] .mx-dialog__close {
+  border-radius: var(--r-sm);
 }
 </style>

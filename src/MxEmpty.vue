@@ -65,4 +65,13 @@ withDefaults(defineProps<{
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+html[data-ui-style="fnos"] .mx-empty__title {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+html[data-ui-style="fnos"] .mx-empty__icon svg {
+  inline-size: 56px;
+  block-size: 56px;
+}
 </style>

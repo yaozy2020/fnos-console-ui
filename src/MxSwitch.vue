@@ -123,4 +123,29 @@ html[data-ui-style="miuix"] .mx-switch__knob {
     transition-duration: 0.01ms;
   }
 }
+
+/* fnos：iOS 式拨杆，44×24，按压不拉伸 */
+html[data-ui-style="fnos"] .mx-switch {
+  inline-size: 44px;
+  block-size: 24px;
+  background: var(--switch-off);
+}
+html[data-ui-style="fnos"] .mx-switch[aria-checked="true"] {
+  background: var(--primary);
+}
+html[data-ui-style="fnos"] .mx-switch__knob {
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  inline-size: 20px;
+  block-size: 20px;
+  background: var(--switch-knob);
+  box-shadow: var(--switch-knob-shadow);
+}
+html[data-ui-style="fnos"] .mx-switch:active:not(:disabled) .mx-switch__knob {
+  inline-size: 20px;
+}
+html[data-ui-style="fnos"] .mx-switch[aria-checked="true"] .mx-switch__knob,
+html[data-ui-style="fnos"] .mx-switch[aria-checked="true"]:active:not(:disabled) .mx-switch__knob {
+  transform: translateX(20px);
+}
 </style>

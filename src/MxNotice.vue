@@ -93,4 +93,14 @@ withDefaults(defineProps<{
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
+
+/* fnos：浅底提示条，不画描边 */
+html[data-ui-style="fnos"] .mx-notice {
+  padding: 10px 12px;
+  border-color: transparent;
+  border-radius: 10px;
+}
+html[data-ui-style="fnos"] .mx-notice.is-clickable:hover {
+  border-color: transparent;
+}
 </style>

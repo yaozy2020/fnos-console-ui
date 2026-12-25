@@ -54,4 +54,9 @@ withDefaults(defineProps<{
   background: var(--primary-soft);
   color: var(--primary-text);
 }
+
+/* fnos：浅底胶囊，字重不用加粗 */
+html[data-ui-style="fnos"] .mx-badge {
+  font-weight: 500;
+}
 </style>

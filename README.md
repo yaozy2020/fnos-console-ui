@@ -11,7 +11,7 @@ fnOS 控制台共享 UI 层：品牌中立的**骨架 CSS** + **Miuix 风格层*
 | --- | --- | --- | --- |
 | 骨架层 | `css/base.css` | 结构、控件语言、中性几何 token | 无 |
 | Miuix 风格层 | `css/miuix.css` | 几何 token 覆盖 + 结构差异（悬浮胶囊导航、大圆角无描边卡片、胶囊操作、拨动开关） | 无 |
-| 飞牛原生风格层 | `css/fnos.css` | 贴合 fnOS 系统应用的观感：窄侧栏、细边框小圆角卡片、高密度键值列表、无阴影抬升 | 无 |
+| 飞牛原生风格层 | `css/fnos.css` | 贴合 fnOS 官方 App 与桌面系统应用：灰底白卡（桌面细线、移动端无描边）、卡片外深色分组标题、行内无分隔线、iOS 拨杆、贴边白底栏、通高侧栏、浅语义底状态横幅 | 无 |
 | 品牌 token | 消费方 `styles/theme.css` | 完整调色板（深/浅 × 各风格） | 有 |
 | 项目差异 | 消费方 `styles/local.css` | 该项目独有的结构差异 | 尽量无 |
 
@@ -59,11 +59,11 @@ import './styles/theme.css'
 ### 写法标准
 
 - **卡片**：`MxCard` + `#header` 插槽，标题写 `<h2 class="card-heading">`（图标 + 文字，图标 20px 由共享层给），不要再造项目自己的标题类。
-- **空状态**：`MxEmpty` 的图标尺寸（28px 线性图标）由组件负责，消费方不要再写 `.mx-empty__icon svg`。
+- **空状态**：`MxEmpty` 的图标尺寸由组件负责（Miuix 28px、飞牛 56px 线性图标），消费方不要再写 `.mx-empty__icon svg`。
 - **图标按钮**：`<MxButton square aria-label="…">`，命中区固定 44px（`--mx-square-size` 可覆盖），不要再用项目 CSS 把按钮压成方形。
 - **提示**：轻量提示统一 `useToast().push({ message, tone, timeout, action })` + 根部挂一次 `<MxToasts />`；只有常驻进度 / 忙碌态才写项目自己的固定条。
 - **表单**：`MxField` + `MxInput` / `MxSelect`（`id` / `describedBy` 由 `MxField` 下发）；开关用 `MxSwitch`（`<button role="switch">`，`<label for>` 不生效，可见文案要自己做成可点击元素 + `aria-label`）。
-- **对话框**：`MxDialog`（焦点陷阱、Esc、背景点击、滚动锁定、关闭后归还焦点都由组件负责），不要再用原生 `<dialog>` 或自绘遮罩。
+- **对话框**：`MxDialog`（焦点陷阱、Esc、背景点击、滚动锁定、关闭后归还焦点都由组件负责；窄屏为底部抽屉，可从 grabber / 标题区下滑关闭），不要再用原生 `<dialog>` 或自绘遮罩。
   头部内容用 `#head` 插槽；需要自定义 `aria-labelledby` / `aria-describedby` 时传 `panel-attrs`；
   外部按 class 断言开关状态时加 `keep-mounted`（关闭后保留 DOM、隐藏并去掉 `active` 类）。
 - **组件内部不写语义化地标元素**：卡片头与对话框头一律用 `<div>`，不要用 `<header>` / `<footer>`——
@@ -105,23 +105,23 @@ import './styles/theme.css'
 | --- | --- | --- |
 | `MxSwitch` | 拨动开关 | `v-model`、`role="switch"` + `aria-checked`、键盘可达、弹簧回弹、触控命中区 44px；非 Miuix 风格用基础 token，Miuix 风格用 `--miuix-switch-*` |
 | `MxButton` | 按钮 / 链接按钮 | `primary/secondary/ghost/danger/danger-ghost` × `xs/sm/md/lg`、`loading`、`block`（整行，窄容器允许换行）、`square`（图标按钮 44px 命中区）、`pressed`（分段控件选中态，配合 `aria-pressed`）、按压回弹；传 `href`（可加 `new-window`）渲染为同外观的 `<a>`；窄屏只抬命中区高度到 44px，不抬宽度（避免把同行标题挤成竖排） |
-| `MxCard` | 内容卡片 | 标题 / 描述 / 操作 / 页脚插槽，跟随 `--miuix-card-*` 几何；标题行 `flex-wrap`，放不下时操作区换行而不是挤压标题 |
+| `MxCard` | 内容卡片 | 标题 / 描述 / 操作 / 页脚插槽，跟随 `--miuix-card-*` 几何；标题行 `flex-wrap`，放不下时操作区换行而不是挤压标题；`icon` 传 SVG path 的 `d`，任意节点用 `icon` 插槽 |
 | `MxField` | 表单字段外壳 | 作用域插槽下发 `id` / `describedBy` / `invalid`，自动关联提示与错误 |
 | `MxInput` | 文本输入 | `v-model`、错误态；触控下 44px + 16px 字号（避免 iOS 聚焦缩放）；`ref.focus()` 可用 |
 | `MxSelect` | 下拉选择 | 原生 `<select>`，保留键盘与移动端系统选择器 |
-| `MxDialog` | 对话框 | 桌面居中 / 窄屏底部抽屉；焦点陷阱（只算可见可聚焦元素）、Esc（`close-on-esc`）、背景点击（`close-on-backdrop`）、滚动锁定、关闭后归还焦点；初始焦点优先 `[data-mx-autofocus]`，其次跳过关闭按钮；`#head` 插槽自定义头部、`panel-attrs` 追加面板属性、`keep-mounted` 保留关闭后的 DOM |
+| `MxDialog` | 对话框 | 桌面居中 / 窄屏底部抽屉；焦点陷阱（只算可见可聚焦元素）、Esc（`close-on-esc`）、背景点击（`close-on-backdrop`）、滚动锁定、关闭后归还焦点；初始焦点优先 `[data-mx-autofocus]`，其次跳过关闭按钮；`#head` 插槽自定义头部、`panel-attrs` 追加面板属性、`keep-mounted` 保留关闭后的 DOM；窄屏抽屉可从 grabber / 标题区下滑关闭，松手不够远回弹 |
 | `MxNav` | 分区导航 | ≥769px 竖向侧栏 / ≤768px 底部标签栏（miuix 下为悬浮胶囊，带安全区）；`brand` 插槽、`shortLabel` 窄屏短文案、方向键 roving tabindex、`aria-current`；条目可带 `href`（渲染为 `<a>`）与 `attrs`，`select` 事件把原始鼠标/键盘事件交给消费方（消费方自己决定是否 `preventDefault`） |
-| `MxToasts` + `useToast()` | 提示条 | 命令式 `push({ message, tone, timeout, action })`，`aria-live` 播报 |
+| `MxToasts` + `useToast()` | 提示条 | 命令式 `push({ message, tone, timeout, action })`，`aria-live` 播报；触摸横向滑动关闭（退场方向与拖动一致），`hold(id)` / `release(id)` 暂停与恢复自动关闭 |
 | `MxEmpty` | 空状态 | 图标 / 标题 / 说明 / 操作插槽；图标尺寸（28px 线性图标）由组件负责 |
 | `MxSpinner` | 载入指示 | 跟随 `currentColor`，传 `label` 时播报 |
 | `MxNotice` | 页面内提示条 | `info` / `warning` / `danger` 三种语气、`size="sm"` 紧凑版、`clickable` 可点击提示（配 `role="button"` 与键盘焦点）；图标与操作走插槽 |
 | `MxBadge` | 状态徽标 | `neutral` / `success` / `warning` / `danger` / `primary`；`#dot` 插槽加状态点；只表达状态，不承载点击 |
-| `MxInfoRow` | 键值信息行 | 名称 + 当前值，`hint` 补充说明；`as="button"` 时由消费方自行绑定点击 |
+| `MxInfoRow` | 键值信息行 | 名称 + 当前值，`hint` 补充说明；`as="button"` 时由消费方自行绑定点击；`icon` 同 `MxCard` |
 | `MxSectionLabel` | 分组小标题 | 把同一张卡内的内容切成几组；只负责标题与分隔线 |
 | `MxStatusHead` | 服务状态行 | 状态点 + 状态词 + 说明；`state` 取 `running` / `stopped` / `degraded` / `uninstalled` / `unknown`，只影响取色 |
 | `MxConfirmDialog` | 确认弹窗 | 危险或不可逆操作；初始焦点落在取消键，Esc 与背景点击不关闭，确认动作由 `#confirm` 或默认按钮触发 |
 | `MxLogList` | 日志行列表 | 逐行渲染并按 `info` / `warn` / `error` / `success` 着色，`keyword` 命中片段高亮；日志获取、过滤与滚动跟随仍由消费方负责 |
-| `MxToolbar` | 页头工具条 | 标题 / 说明 / 操作区；窄屏时操作区换行，消费方不用为每个断点重写布局 |
+| `MxToolbar` | 页头工具条 | 标题 / 说明 / 操作区；窄屏时操作区换行，消费方不用为每个断点重写布局；`icon` 同 `MxCard` |
 
 ```vue
 <script setup lang="ts">

@@ -1,15 +1,18 @@
 /* fnos-console-ui · fnos.css
-   飞牛原生风格层：贴合 fnOS 系统应用的观感——窄侧栏、细分隔线、小圆角、
-   高信息密度的键值列表与克制的强调色。
+   飞牛原生风格层：贴合 fnOS 官方 App（虚拟机、存储空间快照、系统设置、全部应用）
+   与桌面系统应用（SSD 助手、系统设置、资源管理）的表面、层级与控件形态。
    约定：只描述形状与结构，不包含品牌色；深浅差异通过主题文件提供的 token 表达。
    选择器统一以 html[data-ui-style="fnos"] 门控；与 miuix.css 互斥，同一属性不会同时命中。
 
-   参照 fnOS 系统应用（如 SSD 助手）的实际界面：
-     · 侧栏窄且不卡片化，选中项浅蓝底 + 蓝色文字；
-     · 内容区白卡片 + 1px 细边框 + 小圆角，几乎不用阴影；
-     · 页标题加粗，右侧独立操作按钮；
-     · 状态条用浅色语义底 + 同色系图标；
-     · 列表行是"图标底板 + 名称 + 副标题 + 右侧多列键值"的高密度排布。 */
+   飞牛观感的要点：
+     · 灰底白卡：桌面 1px 细线 + 12px 圆角，移动端无描边 + 16px 圆角，都不用阴影；
+     · 分组标题在卡片外，深色加粗，不带分隔线；
+     · 行内不画分隔线，靠行高与留白分组；数值用无衬线等宽数字；
+     · 勾选框保持方框，开关行改为 iOS 式拨杆并靠右；
+     · 底栏贴边白底，不做模糊与阴影，选中项只靠主色文字与加粗图标；
+     · 侧栏贴左通高，选中项浅主色底 + 主色文字；
+     · 状态块用浅语义底横幅，指标用浅底方块。
+   主色沿用消费方品牌色，状态色沿用语义色。 */
 
 /* 几何 token 块用双属性选择器提权到 (0,2,1)：
    消费方主题层是 html[data-ui-style="fnos"][data-theme="light"]，同样是
@@ -21,22 +24,32 @@ html[data-ui-style="fnos"]:where([data-theme]) {
   --r-md: 12px;
   --r-lg: 16px;
   --card-radius: var(--r-md);
-  --card-padding-block: 18px;
+  --card-padding-block: 16px;
   --card-padding-inline: 20px;
-  --card-inset: 14px;
+  --card-inset: 16px;
   --nav-radius: var(--r-sm);
   --nav-inset: 0px;
   --card-highlight: none;
-  /* 密度：fnOS 原生更紧凑 */
-  --row-h: 40px;
-  --ctl-h: 34px;
-  --pad-x: 16px;
-  --pad-row: 14px;
-  --group-gap: 12px;
-  --group-inset: 12px;
+  --card-title-size: var(--fs-body1);
+  --card-title-spacing: 0;
+  --card-title-gap: var(--sp-3);
+  --card-title-row-gap: var(--sp-2);
+  --card-title-left-gap: var(--sp-2);
+  /* 密度：行高按飞牛 App 的触控行取 44px，控件 36px */
+  --row-h: 44px;
+  --ctl-h: 36px;
+  --pad-x: 32px;
+  --pad-row: 0px;
+  --group-gap: 16px;
+  --group-inset: 0px;
 }
 
-/* 顶部标题栏：飞牛原生应用由系统提供标题栏，应用内标题只需加粗左对齐 */
+/* 页面外壳与顶栏：飞牛原生应用由系统提供标题栏，应用内标题只需加粗左对齐 */
+html[data-ui-style="fnos"] body {
+  background-color: var(--bg);
+  background-image: none;
+}
+
 html[data-ui-style="fnos"] header {
   background: transparent;
   border-color: transparent;
@@ -45,183 +58,714 @@ html[data-ui-style="fnos"] header {
   -webkit-backdrop-filter: none;
   padding: 0;
 }
+
+html[data-ui-style="fnos"] header h1,
 html[data-ui-style="fnos"] .brand-info h1 {
-  font-size: 20px;
+  font-size: var(--fs-title3);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
-html[data-ui-style="fnos"] .brand-icon {
-  border-radius: var(--r-sm);
+
+html[data-ui-style="fnos"] .brand-icon,
+html[data-ui-style="fnos"] .rail-brand-icon {
+  border-radius: 10px;
+  border-color: transparent;
 }
+
 html[data-ui-style="fnos"] .header-actions > button,
 html[data-ui-style="fnos"] .header-actions > a {
   border-radius: var(--r-sm);
+  box-shadow: none;
 }
 
-/* 侧栏：贴左、无圆角无阴影，选中项浅蓝底。
+/* 徽标：浅底胶囊 */
+html[data-ui-style="fnos"] .badge {
+  border-radius: var(--r-full);
+  font-weight: 500;
+}
+
+/* 侧栏：贴左、无圆角无阴影，选中项浅主色底 + 主色文字。
    桌面端用 #consoleRoot > .section-nav 提权：消费方的桌面布局常给侧栏写死圆角，
    只靠属性选择器压不过 ID 选择器。 */
 html[data-ui-style="fnos"] .section-nav,
 html[data-ui-style="fnos"] #consoleRoot > .section-nav {
+  gap: 2px;
   border-color: transparent;
   border-radius: 0;
+  background: var(--sidebar-bg);
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  background: var(--sidebar-bg);
-  gap: 2px;
 }
+
 html[data-ui-style="fnos"] .section-nav a {
   min-height: 40px;
   padding: 0 12px;
-  font-weight: 500;
+  gap: 10px;
+  border: 0;
   border-radius: var(--r-sm);
+  color: var(--text-sub);
+  font-size: var(--fs-subtitle);
+  font-weight: 500;
 }
+
+html[data-ui-style="fnos"] .section-nav a svg {
+  width: 18px;
+  height: 18px;
+}
+
+html[data-ui-style="fnos"] .section-nav a:hover {
+  background: var(--nav-hover-bg);
+  color: var(--text-main);
+}
+
 html[data-ui-style="fnos"] .section-nav a[aria-current="page"] {
   background: var(--primary-soft);
   color: var(--primary-text);
   font-weight: 600;
 }
-html[data-ui-style="fnos"] .rail-brand-icon {
-  border-radius: var(--r-sm);
-  border-color: transparent;
-}
 
-/* 卡片：白底细边框小圆角，不用阴影抬升 */
+/* 卡片：白底细线小圆角，不用阴影抬升；聚焦面板不画整圈描边（面板不在 Tab 序列里） */
 html[data-ui-style="fnos"] .card {
-  border-color: var(--card-border);
-  border-radius: var(--card-radius);
   padding: var(--card-padding-block) var(--card-padding-inline);
   gap: 14px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
   box-shadow: none;
 }
+
+html[data-ui-style="fnos"] [data-mobile-panel]:focus-visible {
+  outline: none;
+}
+
+html[data-ui-style="fnos"] .card-title {
+  font-size: var(--card-title-size);
+  font-weight: 600;
+  letter-spacing: var(--card-title-spacing);
+}
+
+html[data-ui-style="fnos"] .card-title-left > svg,
+html[data-ui-style="fnos"] :where(.card-title-left) > svg,
+html[data-ui-style="fnos"] .card-heading svg {
+  width: 18px;
+  height: 18px;
+  color: var(--text-sub);
+}
+
 html[data-ui-style="fnos"] .card-heading {
-  font-size: var(--fs-title4);
+  font-size: var(--card-title-size);
   font-weight: 600;
 }
-html[data-ui-style="fnos"] .card-heading svg {
-  inline-size: 18px;
-  block-size: 18px;
+
+html[data-ui-style="fnos"] .card-body {
+  gap: var(--sp-3);
 }
+
+html[data-ui-style="fnos"] .card-note {
+  color: var(--text-muted);
+  font-size: var(--fs-footnote1);
+  line-height: 1.6;
+}
+
 html[data-ui-style="fnos"] .card-actions {
   gap: var(--sp-2);
 }
 
-/* 按钮：直角感的小圆角，描边为主 */
-html[data-ui-style="fnos"] button {
-  border-radius: var(--r-sm);
-  min-height: 34px;
-}
-html[data-ui-style="fnos"] .btn-outline {
-  background: var(--card-bg);
-  border-color: var(--card-border);
-  color: var(--text-sub);
-}
-html[data-ui-style="fnos"] .btn-outline:hover:not(:disabled) {
-  background: var(--card-hover);
-  border-color: var(--primary-border);
-  color: var(--text-main);
+html[data-ui-style="fnos"] .card > .card-actions,
+html[data-ui-style="fnos"] .service-actions,
+html[data-ui-style="fnos"] #version > .card-actions {
+  padding-top: var(--sp-1);
+  border-top: 0;
 }
 
-/* 信息行：细分隔线，右侧数值右对齐 */
-html[data-ui-style="fnos"] .info-row {
-  min-height: 44px;
-  padding: 9px 0;
-  border-bottom-color: var(--divider);
-}
-html[data-ui-style="fnos"] .info-label {
-  color: var(--text-sub);
-}
-html[data-ui-style="fnos"] .info-val {
-  color: var(--text-main);
-  font-weight: 500;
-}
+/* 分组标题：卡片外、深色加粗、无分隔线 */
 html[data-ui-style="fnos"] .section-label {
-  color: var(--text-muted);
-  font-size: var(--fs-footnote1);
-  font-weight: 500;
+  margin: var(--sp-1) 0 0;
+  padding: 0;
+  border-top: 0;
+  color: var(--text-main);
+  font-size: var(--fs-body1);
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
-/* 运行指标：浅底小卡，数值用等宽数字 */
-html[data-ui-style="fnos"] .stat {
-  border-color: var(--card-border);
+html[data-ui-style="fnos"] .settings-group h3 {
+  color: var(--text-main);
+  font-size: var(--fs-body1);
+  font-weight: 600;
+}
+
+html[data-ui-style="fnos"] .settings-group .info-row {
+  min-height: var(--row-h);
+  border: 0;
+  padding: var(--sp-2) 0;
+}
+
+html[data-ui-style="fnos"] .settings-group + .settings-group {
+  padding-top: var(--sp-5);
+  border-top: 0;
+}
+
+@media (min-width: 1150px) {
+  html[data-ui-style="fnos"] .settings-group:nth-child(2) {
+    padding-inline-start: var(--sp-6);
+    border-left: 0;
+  }
+
+  html[data-ui-style="fnos"] .settings-group:last-child {
+    padding-top: var(--sp-5);
+    border-top: 0;
+  }
+}
+
+/* 键值行：靠行高与留白分组，不画分隔线；数值用无衬线等宽数字 */
+html[data-ui-style="fnos"] .info-row {
+  min-height: var(--row-h);
+  padding: 10px 0;
+  border-bottom: 0;
+  font-size: var(--fs-subtitle);
+}
+
+html[data-ui-style="fnos"] .info-label {
+  color: var(--text-muted);
+}
+
+html[data-ui-style="fnos"] .info-val,
+html[data-ui-style="fnos"] #valVersion {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* 按钮：小圆角，描边为主 */
+html[data-ui-style="fnos"] button,
+html[data-ui-style="fnos"] .btn {
   border-radius: var(--r-sm);
-  padding: 12px 14px;
+  letter-spacing: 0;
+}
+
+html[data-ui-style="fnos"] .btn-sm,
+html[data-ui-style="fnos"] .btn-xs {
+  border-radius: var(--r-sm);
+}
+
+html[data-ui-style="fnos"] .btn-primary {
+  background: var(--primary);
+  border-color: transparent;
+  color: var(--on-primary);
   box-shadow: none;
 }
-html[data-ui-style="fnos"] .stat-value {
-  font-size: var(--fs-title4);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+
+html[data-ui-style="fnos"] .btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  box-shadow: none;
 }
+
+html[data-ui-style="fnos"] .btn-outline {
+  background: var(--card-bg);
+  border-color: var(--control-border);
+  color: var(--text-main);
+  box-shadow: none;
+}
+
+html[data-ui-style="fnos"] .btn-outline:hover:not(:disabled) {
+  background: var(--card-hover);
+  border-color: var(--text-muted);
+  color: var(--text-main);
+}
+
+html[data-ui-style="fnos"] .btn-secondary {
+  background: var(--token-bg);
+  border-color: transparent;
+  color: var(--text-main);
+}
+
+html[data-ui-style="fnos"] .btn-secondary:hover:not(:disabled) {
+  background: var(--card-hover);
+  border-color: transparent;
+}
+
+html[data-ui-style="fnos"] .btn-danger-ghost {
+  background: transparent;
+  border-color: var(--danger-border);
+  border-radius: var(--r-sm);
+  color: var(--danger-text);
+}
+
+html[data-ui-style="fnos"] .icon-button {
+  color: var(--text-sub);
+}
+
+/* 输入与下拉：白底细描边，描边保持 3:1 以便辨认控件边界 */
+html[data-ui-style="fnos"] .select-btn,
+html[data-ui-style="fnos"] .log-search-input,
+html[data-ui-style="fnos"] .modal-input {
+  background: var(--card-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--r-sm);
+  color: var(--text-main);
+  box-shadow: none;
+}
+
+html[data-ui-style="fnos"] .select-btn:hover:not(:disabled) {
+  background: var(--card-bg);
+  border-color: var(--text-muted);
+}
+
+html[data-ui-style="fnos"] .select-btn[aria-expanded="true"],
+html[data-ui-style="fnos"] .log-search-input:focus,
+html[data-ui-style="fnos"] .modal-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+html[data-ui-style="fnos"] .history-dropdown {
+  border-color: var(--card-border);
+  border-radius: 10px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-pop);
+}
+
+html[data-ui-style="fnos"] .history-item[aria-selected="true"] {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+
+/* 勾选框：保持方框 */
+html[data-ui-style="fnos"] input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--input-border);
+  border-radius: 4px;
+  background-color: var(--card-bg);
+}
+
+html[data-ui-style="fnos"] input[type="checkbox"]:checked {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+/* 开关行：iOS 式拨杆，文案在左、拨杆靠右 */
+html[data-ui-style="fnos"] .toggle-row {
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: 48px;
+  color: var(--text-main);
+}
+
+html[data-ui-style="fnos"] .toggle-row > span {
+  flex: 1;
+  min-width: 0;
+}
+
+html[data-ui-style="fnos"] .toggle-row input[type="checkbox"] {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--r-full);
+  background-color: var(--switch-off);
+  background-image: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+html[data-ui-style="fnos"] .toggle-row input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--switch-knob);
+  box-shadow: var(--switch-knob-shadow);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+html[data-ui-style="fnos"] .toggle-row input[type="checkbox"]:checked {
+  background-color: var(--primary);
+  border-color: transparent;
+  background-image: none;
+}
+
+html[data-ui-style="fnos"] .toggle-row input[type="checkbox"]:checked::after {
+  transform: translateX(20px);
+}
+
+html[data-ui-style="fnos"] .toggle-row input[type="checkbox"]:indeterminate {
+  background-color: var(--switch-off);
+  border-color: transparent;
+  background-image: none;
+}
+
+html[data-ui-style="fnos"] .toggle-row input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--primary-text);
+  outline-offset: 2px;
+}
+
+/* 分段选项：浅底容器，选中项填充主色 */
+html[data-ui-style="fnos"] .log-level-group {
+  gap: 2px;
+  padding: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--token-bg);
+}
+
+html[data-ui-style="fnos"] .log-level-group .log-level-btn,
+html[data-ui-style="fnos"] .log-level-btn {
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-sub);
+  box-shadow: none;
+}
+
+html[data-ui-style="fnos"] .log-level-btn:hover:not(:disabled) {
+  background: var(--card-hover);
+  color: var(--text-main);
+}
+
+html[data-ui-style="fnos"] .log-level-btn[aria-pressed="true"],
+html[data-ui-style="fnos"] .log-level-group .log-level-btn[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+
+/* 运行指标：浅底方块，图标与标签用中性色 */
+html[data-ui-style="fnos"] .stat {
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--token-bg);
+  box-shadow: none;
+}
+
 html[data-ui-style="fnos"] .stat-label {
   color: var(--text-muted);
+  font-size: var(--fs-footnote1);
 }
 
-/* 状态条：浅色语义底 + 同色系圆点 */
-html[data-ui-style="fnos"] .status-head {
+html[data-ui-style="fnos"] .stat-label svg {
+  color: var(--text-sub);
+}
+
+html[data-ui-style="fnos"] .stat-value {
   font-size: var(--fs-title3);
   font-weight: 600;
+  letter-spacing: 0;
 }
-html[data-ui-style="fnos"] .status-head[data-state="running"] .status-dot {
-  box-shadow: 0 0 0 4px var(--success-bg);
+
+/* 状态块：浅语义底横幅，标题用语义色 */
+html[data-ui-style="fnos"] .status-summary {
+  gap: var(--sp-1);
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--token-bg);
 }
-html[data-ui-style="fnos"] .status-head[data-state="stopped"] .status-dot {
-  box-shadow: 0 0 0 4px var(--danger-bg);
+
+html[data-ui-style="fnos"] .status-summary:has(.status-head[data-state="running"]) {
+  background: var(--success-bg);
 }
-html[data-ui-style="fnos"] .status-head[data-state="degraded"] .status-dot {
-  box-shadow: 0 0 0 4px var(--warning-bg);
+
+html[data-ui-style="fnos"] .status-summary:has(.status-head[data-state="stopped"]) {
+  background: var(--danger-bg);
 }
+
+html[data-ui-style="fnos"] .status-summary:has(.status-head[data-state="degraded"]) {
+  background: var(--warning-bg);
+}
+
+html[data-ui-style="fnos"] .status-head {
+  font-size: var(--fs-title4);
+  font-weight: 700;
+}
+
+html[data-ui-style="fnos"] .status-head[data-state] .status-dot {
+  box-shadow: none;
+}
+
+html[data-ui-style="fnos"] .status-text {
+  font-size: var(--fs-title4);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
 html[data-ui-style="fnos"] .status-description {
-  color: var(--text-muted);
+  color: var(--text-sub);
+  font-size: var(--fs-footnote1);
 }
 
-/* 徽标：小圆角浅底 */
-html[data-ui-style="fnos"] .badge {
-  border-radius: var(--r-xs);
-  font-weight: 500;
+/* 提示条、弹窗与 Toast */
+html[data-ui-style="fnos"] .notice {
+  padding: 10px 12px;
+  border-color: transparent;
+  border-radius: 10px;
 }
 
-/* 空状态：居中浅灰文案 */
-html[data-ui-style="fnos"] .empty-title {
-  color: var(--text-muted);
-  font-weight: 500;
+html[data-ui-style="fnos"] .log-tools {
+  border-color: transparent;
+  border-radius: 10px;
+  background: var(--token-bg);
 }
 
-/* 弹窗与提示条 */
+html[data-ui-style="fnos"] .about-links a {
+  border-color: var(--hairline);
+  border-radius: 10px;
+  background: var(--card-bg);
+}
+
 html[data-ui-style="fnos"] .modal-header {
-  border-bottom-color: var(--divider);
+  border-bottom-color: transparent;
 }
+
+html[data-ui-style="fnos"] .modal-box,
+html[data-ui-style="fnos"] .about-dialog {
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-modal);
+}
+
 html[data-ui-style="fnos"] .modal-actions button {
   border-radius: var(--r-sm);
 }
+
 html[data-ui-style="fnos"] #toast {
   border-radius: var(--r-sm);
 }
 
-/* 移动端：底部标签栏保持系统原生的直角贴边，不做悬浮胶囊 */
+html[data-ui-style="fnos"] .empty-title {
+  color: var(--text-muted);
+}
+
+/* 桌面：侧栏贴左通高，内容区灰底 */
+@media (min-width: 769px) {
+  html[data-ui-style="fnos"] body {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    gap: 0;
+    grid-template-columns: 216px minmax(0, 1fr);
+  }
+
+  html[data-ui-style="fnos"] header,
+  html[data-ui-style="fnos"] .main-content,
+  html[data-ui-style="fnos"] #consoleRoot > .section-nav {
+    max-width: none;
+  }
+
+  html[data-ui-style="fnos"] #consoleRoot > header {
+    margin: 0;
+    padding: 20px var(--pad-x) 0;
+  }
+
+  html[data-ui-style="fnos"] #consoleRoot > .section-nav {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: var(--sp-3);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-right: 1px solid var(--card-border);
+  }
+
+  html[data-ui-style="fnos"] .rail-brand {
+    padding: var(--sp-2) var(--sp-2) var(--sp-4);
+    margin-bottom: var(--sp-2);
+    gap: 10px;
+    border-bottom: 0;
+  }
+
+  html[data-ui-style="fnos"] .rail-brand-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  html[data-ui-style="fnos"] .rail-brand-name {
+    font-size: var(--fs-body1);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  html[data-ui-style="fnos"] #consoleRoot > .main-content {
+    width: 100%;
+    margin: 0;
+    padding: var(--sp-4) var(--pad-x) 56px;
+    gap: var(--group-gap);
+  }
+
+  html[data-ui-style="fnos"] .main-content .grid {
+    gap: var(--group-gap);
+  }
+}
+
+/* 移动端：无描边卡片、贴边白底栏、无框顶栏操作 */
 @media (max-width: 768px) {
   html[data-ui-style="fnos"]:where([data-theme]) {
-    --card-radius: var(--r-md);
-    --card-padding-block: 14px;
-    --card-padding-inline: 16px;
-    --row-h: var(--row-h-touch);
-    --ctl-h: var(--ctl-h-touch);
-    --pad-x: 16px;
+    --card-radius: var(--r-lg);
+    --card-padding-block: var(--sp-4);
+    --card-padding-inline: var(--sp-4);
+    scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   }
-  html[data-ui-style="fnos"] .section-nav {
+
+  html[data-ui-style="fnos"] body {
+    padding: 0 0 calc(64px + env(safe-area-inset-bottom, 0px));
+    gap: 0;
+  }
+
+  html[data-ui-style="fnos"] header {
+    padding: var(--sp-2) var(--sp-4) var(--sp-1);
+  }
+
+  html[data-ui-style="fnos"] header h1,
+  html[data-ui-style="fnos"] .brand-info h1 {
+    font-size: var(--fs-title4);
+  }
+
+  html[data-ui-style="fnos"] .header-actions > button,
+  html[data-ui-style="fnos"] .header-actions > a {
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-sub);
+    box-shadow: none;
+  }
+
+  html[data-ui-style="fnos"] .header-actions > .btn-primary {
+    background: var(--primary);
+    border-color: transparent;
+    border-radius: var(--r-sm);
+    color: var(--on-primary);
+  }
+
+  html[data-ui-style="fnos"] #consoleRoot > .main-content {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: var(--sp-3) var(--sp-4) var(--sp-6);
+    gap: var(--sp-3);
+  }
+
+  html[data-ui-style="fnos"] .main-content .grid {
+    gap: var(--sp-3);
+  }
+
+  html[data-ui-style="fnos"] .card {
+    padding: var(--card-padding-block) var(--card-padding-inline);
+    gap: var(--sp-3);
+    border-color: transparent;
+    border-radius: var(--card-radius);
+  }
+
+  html[data-ui-style="fnos"] .info-row {
+    min-height: 48px;
+  }
+
+  html[data-ui-style="fnos"] .section-label,
+  html[data-ui-style="fnos"] .settings-group h3 {
+    font-size: var(--fs-body1);
+  }
+
+  html[data-ui-style="fnos"] .log-level-group .log-level-btn,
+  html[data-ui-style="fnos"] .log-level-btn {
+    min-height: 44px;
+  }
+
+  html[data-ui-style="fnos"] .section-nav,
+  html[data-ui-style="fnos"] #consoleRoot > .section-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5000;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+    gap: 0;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: var(--sp-1) max(4px, env(safe-area-inset-right, 0px)) calc(var(--sp-1) + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
+    border: 0;
+    border-top: 1px solid var(--card-border);
     border-radius: 0;
-    border-width: 1px 0 0;
+    background: var(--tabbar-bg);
     box-shadow: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    background: var(--tabbar-bg);
   }
+
   html[data-ui-style="fnos"] .section-nav a {
-    border-radius: var(--r-xs);
-    min-height: 48px;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    min-height: 52px;
+    padding: var(--sp-1) 2px;
+    gap: 2px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
-  html[data-ui-style="fnos"] .card {
-    border-radius: var(--card-radius);
+
+  html[data-ui-style="fnos"] .section-nav a > span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  html[data-ui-style="fnos"] .section-nav a svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.75;
+  }
+
+  html[data-ui-style="fnos"] .section-nav a:hover {
+    background: transparent;
+    color: var(--text-sub);
+  }
+
+  html[data-ui-style="fnos"] .section-nav a[aria-current="page"] {
+    background: transparent;
+    color: var(--primary-text);
+    font-weight: 600;
+  }
+
+  html[data-ui-style="fnos"] .section-nav a[aria-current="page"] svg {
+    stroke-width: 2.2;
+  }
+}
+
+@media (forced-colors: active) {
+  html[data-ui-style="fnos"] .section-nav a[aria-current="page"],
+  html[data-ui-style="fnos"] .log-level-btn[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  html[data-ui-style="fnos"] .btn-primary,
+  html[data-ui-style="fnos"] .btn-outline {
+    border-color: ButtonText;
   }
 }

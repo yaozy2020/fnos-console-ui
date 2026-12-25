@@ -121,4 +121,11 @@ export interface MxLogLine {
   color: inherit;
   box-shadow: inset 0 0 0 1px var(--warning-border);
 }
+
+/* fnos：日志块用卡片底色与细线 */
+html[data-ui-style="fnos"] .mx-log {
+  border-color: var(--card-border);
+  border-radius: 10px;
+  background: var(--card-bg);
+}
 </style>

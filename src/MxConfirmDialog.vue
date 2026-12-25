@@ -125,4 +125,17 @@ html[data-ui-style="miuix"] .mx-confirm__ok {
     transform: none;
   }
 }
+
+/* fnos：小圆角；取消按钮走描边 */
+html[data-ui-style="fnos"] .mx-confirm__cancel,
+html[data-ui-style="fnos"] .mx-confirm__ok {
+  border-radius: var(--r-sm);
+}
+html[data-ui-style="fnos"] .mx-confirm__cancel {
+  background: var(--card-bg);
+  border: 1px solid var(--control-border);
+}
+html[data-ui-style="fnos"] .mx-confirm__cancel:hover {
+  border-color: var(--text-muted);
+}
 </style>

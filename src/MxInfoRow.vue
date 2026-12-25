@@ -11,7 +11,7 @@ withDefaults(defineProps<{
   value?: string
   /** 二级说明。说明这个值是什么、影响什么。 */
   hint?: string
-  /** 行首图标。链接行必填，普通键值行可选。 */
+  /** 行首图标：SVG path 的 d 属性；需要任意节点时用 icon 槽。链接行必填，普通键值行可选。 */
   icon?: string
   /** 状态点：ok / bad / warn / off。 */
   state?: 'ok' | 'bad' | 'warn' | 'off'
@@ -31,7 +31,9 @@ withDefaults(defineProps<{
 <template>
   <component :is="as" class="mx-info-row">
     <span v-if="icon" class="mx-info-row__icon" aria-hidden="true">
-      <slot name="icon">{{ icon }}</slot>
+      <slot name="icon">
+        <svg v-if="icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="icon" /></svg>
+      </slot>
     </span>
     <span v-if="state" class="mx-info-row__dot" :data-state="state" aria-hidden="true" />
     <span class="mx-info-row__text">
@@ -71,6 +73,11 @@ withDefaults(defineProps<{
 .mx-info-row__icon :deep(svg) {
   inline-size: 18px;
   block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .mx-info-row__dot {
   inline-size: 7px;
@@ -122,5 +129,19 @@ withDefaults(defineProps<{
   flex: none;
   align-items: center;
   gap: var(--sp-2);
+}
+
+/* fnos：行内不画分隔线，靠行高与留白分组；数值用无衬线等宽数字 */
+html[data-ui-style="fnos"] .mx-info-row {
+  min-block-size: var(--row-h);
+  padding-block: 10px;
+  border-block-end: 0;
+}
+html[data-ui-style="fnos"] .mx-info-row__label {
+  font-weight: 500;
+}
+html[data-ui-style="fnos"] .mx-info-row__value {
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
 }
 </style>

@@ -61,6 +61,12 @@
   --miuix-segment-active-fg: var(--text-main);
   --miuix-segment-active-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
   --on-primary: #ffffff;
+  /* 飞牛风格层新增：控件描边与拨杆 */
+  --control-border: #dfe3e8;
+  --input-border: #8a94a2;
+  --switch-off: #e5e6eb;
+  --switch-knob: #ffffff;
+  --switch-knob-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
 /* 深色 */
@@ -123,5 +129,11 @@ html[data-theme="dark"] {
   --miuix-segment-active-fg: #ffffff;
   --miuix-segment-active-shadow: none;
   --on-primary: #0b1220;
+  /* 飞牛风格层新增：控件描边与拨杆 */
+  --control-border: rgba(255, 255, 255, 0.16);
+  --input-border: rgba(255, 255, 255, 0.36);
+  --switch-off: rgba(255, 255, 255, 0.22);
+  --switch-knob: #ffffff;
+  --switch-knob-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 

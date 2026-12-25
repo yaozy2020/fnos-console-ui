@@ -28,4 +28,17 @@ defineProps<{
 .mx-section-label:first-child {
   border-block-start: 0;
 }
+
+/* fnos：分组标题在卡片外，深色加粗，不带分隔线 */
+html[data-ui-style="fnos"] .mx-section-label {
+  margin-block: var(--sp-4) var(--sp-2);
+  padding: 0;
+  border-block-start: 0;
+  color: var(--text-main);
+  font-size: var(--fs-body1);
+  font-weight: 600;
+}
+html[data-ui-style="fnos"] .mx-section-label:first-child {
+  margin-block-start: 0;
+}
 </style>

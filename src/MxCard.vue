@@ -9,7 +9,7 @@ withDefaults(defineProps<{
   title?: string
   /** 标题下的说明。 */
   desc?: string
-  /** 标题行图标。 */
+  /** 标题行图标：SVG path 的 d 属性；需要任意节点时用 icon 槽。 */
   icon?: string
   as?: string
 }>(), {
@@ -23,7 +23,9 @@ withDefaults(defineProps<{
   <component :is="as" class="mx-card">
     <div v-if="title || desc || icon || $slots.header || $slots.actions" class="mx-card__head">
       <span v-if="icon || $slots.icon" class="mx-card__icon" aria-hidden="true">
-        <slot name="icon">{{ icon }}</slot>
+        <slot name="icon">
+          <svg v-if="icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="icon" /></svg>
+        </slot>
       </span>
       <div class="mx-card__titles">
         <slot name="header">
@@ -75,6 +77,11 @@ withDefaults(defineProps<{
 .mx-card__icon :deep(svg) {
   inline-size: 16px;
   block-size: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .mx-card__titles {
   display: flex;
@@ -117,5 +124,38 @@ withDefaults(defineProps<{
   gap: var(--sp-2);
   padding: var(--sp-3) var(--pad-row);
   border-block-start: 1px solid var(--hairline);
+}
+
+/* fnos：白底细线卡片、不用阴影；头部保留一条分隔线，底部操作区不画线 */
+html[data-ui-style="fnos"] .mx-card {
+  border-color: var(--card-border);
+  box-shadow: none;
+}
+html[data-ui-style="fnos"] .mx-card__head {
+  padding: var(--card-padding-block) var(--card-padding-inline) var(--sp-3);
+  border-block-end-color: var(--divider);
+}
+html[data-ui-style="fnos"] .mx-card__icon {
+  color: var(--text-sub);
+}
+html[data-ui-style="fnos"] .mx-card__title {
+  font-size: var(--card-title-size);
+  font-weight: 600;
+}
+html[data-ui-style="fnos"] .mx-card__body {
+  padding: var(--sp-3) var(--card-padding-inline) var(--card-padding-block);
+}
+html[data-ui-style="fnos"] .mx-card__note {
+  padding: 0 var(--card-padding-inline) var(--card-padding-block);
+}
+html[data-ui-style="fnos"] .mx-card__foot {
+  padding: 0 var(--card-padding-inline) var(--card-padding-block);
+  border-block-start: 0;
+}
+@media (max-width: 768px) {
+  html[data-ui-style="fnos"] .mx-card {
+    border-color: transparent;
+    border-radius: var(--r-lg);
+  }
 }
 </style>

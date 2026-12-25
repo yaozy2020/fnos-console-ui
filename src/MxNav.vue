@@ -336,4 +336,61 @@ html[data-ui-style="miuix"] .mx-nav__link {
     transition-duration: 0.01ms;
   }
 }
+
+/* fnos：贴左通高侧栏，选中项浅主色底 + 主色文字；窄屏为贴边白底栏 */
+html[data-ui-style="fnos"] .mx-nav {
+  border-color: transparent;
+  border-radius: 0;
+  background: var(--sidebar-bg);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-ui-style="fnos"] .mx-nav__brand {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: var(--sp-2) var(--sp-2) var(--sp-4);
+  border-block-end: 0;
+  text-align: start;
+}
+html[data-ui-style="fnos"] .mx-nav__list {
+  gap: 2px;
+  padding: var(--sp-3);
+}
+html[data-ui-style="fnos"] .mx-nav__link {
+  min-block-size: 40px;
+  border-radius: var(--r-sm);
+}
+@media (min-width: 769px) {
+  html[data-ui-style="fnos"] .mx-nav--auto {
+    inset-block-start: 0;
+    min-block-size: 100dvh;
+    border-inline-end: 1px solid var(--card-border);
+  }
+}
+@media (max-width: 768px) {
+  html[data-ui-style="fnos"] .mx-nav--auto,
+  html[data-ui-style="fnos"] .mx-nav--bar {
+    padding: var(--sp-1) max(4px, env(safe-area-inset-right, 0px)) calc(var(--sp-1) + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
+    border-width: 1px 0 0;
+    border-color: var(--card-border);
+    background: var(--tabbar-bg);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  html[data-ui-style="fnos"] .mx-nav--auto .mx-nav__link,
+  html[data-ui-style="fnos"] .mx-nav--bar .mx-nav__link {
+    min-block-size: 52px;
+    padding: var(--sp-1) 2px;
+    gap: 2px;
+    border-radius: 0;
+  }
+  html[data-ui-style="fnos"] .mx-nav--auto .mx-nav__link :deep(svg),
+  html[data-ui-style="fnos"] .mx-nav--bar .mx-nav__link :deep(svg) {
+    inline-size: 24px;
+    block-size: 24px;
+  }
+}
 </style>

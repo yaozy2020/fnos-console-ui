@@ -4,3 +4,5 @@ dist-demo/
 demo/shot-*.png
 .work/
 .work-empty/
+.work-dialog/
+.work-toast/

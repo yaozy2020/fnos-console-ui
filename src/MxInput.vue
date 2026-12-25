@@ -88,4 +88,10 @@ function onInput(event: Event) {
     font-size: 16px;
   }
 }
+
+/* fnos：白底细描边，描边保持 3:1 以便辨认控件边界 */
+html[data-ui-style="fnos"] .mx-input {
+  border-color: var(--input-border);
+  border-radius: var(--r-sm);
+}
 </style>

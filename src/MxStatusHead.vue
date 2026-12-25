@@ -81,4 +81,31 @@ withDefaults(defineProps<{
   font-size: var(--fs-footnote1);
   line-height: 1.6;
 }
+
+/* fnos：浅语义底横幅，圆点不画光晕 */
+html[data-ui-style="fnos"] .mx-status {
+  gap: var(--sp-1);
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--token-bg);
+}
+html[data-ui-style="fnos"] .mx-status:has(.mx-status__head[data-state="running"]) {
+  background: var(--success-bg);
+}
+html[data-ui-style="fnos"] .mx-status:has(.mx-status__head[data-state="stopped"]) {
+  background: var(--danger-bg);
+}
+html[data-ui-style="fnos"] .mx-status:has(.mx-status__head[data-state="degraded"]) {
+  background: var(--warning-bg);
+}
+html[data-ui-style="fnos"] .mx-status__head {
+  font-size: var(--fs-title4);
+  letter-spacing: 0;
+}
+html[data-ui-style="fnos"] .mx-status__head[data-state] .mx-status__dot {
+  box-shadow: none;
+}
+html[data-ui-style="fnos"] .mx-status__desc {
+  color: var(--text-sub);
+}
 </style>

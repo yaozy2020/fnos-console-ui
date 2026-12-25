@@ -242,4 +242,22 @@ html[data-ui-style="miuix"] .mx-btn--xs {
     transform: none;
   }
 }
+
+/* fnos：8px 小圆角，描边为主 */
+html[data-ui-style="fnos"] .mx-btn,
+html[data-ui-style="fnos"] .mx-btn--xs,
+html[data-ui-style="fnos"] .mx-btn--sm,
+html[data-ui-style="fnos"] .mx-btn--lg {
+  border-radius: var(--r-sm);
+}
+html[data-ui-style="fnos"] .mx-btn--secondary {
+  border-color: var(--control-border);
+}
+html[data-ui-style="fnos"] .mx-btn--secondary:hover:not(:disabled) {
+  border-color: var(--text-muted);
+}
+html[data-ui-style="fnos"] .mx-btn.is-pressed {
+  background: var(--primary);
+  color: var(--on-primary);
+}
 </style>
