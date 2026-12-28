@@ -1,18 +1,4 @@
-/* fnos-console-ui · miuix.css
-   Miuix 风格层：几何 token 覆盖 + 结构差异（悬浮胶囊导航、大圆角无描边卡片、胶囊操作、拨动开关）。
-   约定：只描述形状与结构，不包含品牌色；深浅差异通过 --miuix-* token 由主题文件提供。
-   选择器统一以 html[data-ui-style="miuix"] 门控；兼容 Chromium 84 的纯 CSS 写法。
-
-   两个消费方共用同一套 Miuix 几何，消费方只提供品牌色与中性色：
-     · 卡片 16px 圆角（CardDefaults.CornerRadius），无描边；
-     · 悬浮胶囊底栏：外留白 36px、选中项浅主色底、图标 22px、项高 44px；
-     · 桌面按钮 34px / 30px，窄屏命中区 44px、可见高度与命中区分开；
-     · 弹窗在窄屏从底部升起。 */
-
-/* 几何 token 块用双属性选择器提权到 (0,2,1)：
-   消费方主题层是 html[data-ui-style="miuix"][data-theme="light"]，同样是
-   (0,2,1)，但本文件在消费方之后加载，靠顺序决胜。几何是风格层的职责，
-   消费方主题层只该提供颜色。 */
+@import './miuix-common.css';
 html[data-ui-style="miuix"]:where([data-theme]) {
   --r-xs: 12px;
   --r-sm: 14px;
@@ -56,22 +42,10 @@ html[data-ui-style="miuix"]:where([data-theme]) {
 }
 
 /* Miuix 表面、布局与控件语言：无框大标题顶栏、大圆角无描边卡片、胶囊操作、拨动开关 */
-html[data-ui-style="miuix"] header {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  padding: 6px 4px 2px;
-}
 html[data-ui-style="miuix"] header h1 {
   font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.025em;
-}
-html[data-ui-style="miuix"] .header-actions > button,
-html[data-ui-style="miuix"] .header-actions > a {
-  border-radius: var(--r-full);
 }
 /* 顶栏描边按钮：卡片底色 + 阴影，避免与页面背景同色隐形 */
 html[data-ui-style="miuix"] .header-actions .btn-outline,
@@ -80,66 +54,10 @@ html[data-ui-style="miuix"] .page-header > .btn-outline {
   border-color: transparent;
   box-shadow: var(--card-shadow);
 }
-html[data-ui-style="miuix"] .section-nav {
-  border-color: transparent;
-  border-radius: var(--nav-radius);
-  gap: 4px;
-  backdrop-filter: blur(25px) saturate(160%);
-  -webkit-backdrop-filter: blur(25px) saturate(160%);
-}
-html[data-ui-style="miuix"] .rail-brand-icon {
-  border-radius: 16px;
-  border-color: transparent;
-}
-html[data-ui-style="miuix"] .section-nav a {
-  min-height: 44px;
-  padding: 0 14px;
-  font-weight: 500;
-}
-html[data-ui-style="miuix"] .section-nav a[aria-current="page"] {
-  background: var(--primary-soft);
-  color: var(--primary-text);
-  font-weight: 600;
-}
-html[data-ui-style="miuix"] .card {
-  border-color: transparent;
-  border-radius: var(--card-radius);
-  padding: var(--card-padding-block) var(--card-padding-inline);
-  gap: 16px;
-}
 html[data-ui-style="miuix"] .card-title-left > svg,
 html[data-ui-style="miuix"] :where(.card-title-left) > svg {
   color: var(--text-sub);
 }
-html[data-ui-style="miuix"] .info-row {
-  min-height: 48px;
-  padding: 11px 0;
-  border-bottom-color: var(--divider);
-}
-html[data-ui-style="miuix"] .info-label {
-  color: var(--text-main);
-  font-weight: 500;
-}
-html[data-ui-style="miuix"] .info-val {
-  color: var(--text-sub);
-}
-html[data-ui-style="miuix"] .stat {
-  border-color: transparent;
-  border-radius: 16px;
-  padding: 15px 16px;
-}
-html[data-ui-style="miuix"] .stat-value {
-  font-size: 20px;
-}
-/* 按钮尺寸档：Miuix 风格的取值走 token。
-   用 :where() 把特异性降到 0 —— 尺寸档要压过同文件里更宽的
-   html[data-ui-style="miuix"] button 规则（38px/14px 圆角）。 */
-html[data-ui-style="miuix"] button,
-html[data-ui-style="miuix"] .btn {
-  min-height: 38px;
-  border-radius: 14px;
-}
-/* 尺寸档必须与上面的 button/.btn 规则同特异性并排在其后，否则永远被它压住。 */
 html[data-ui-style="miuix"] .btn-sm {
   min-height: var(--miuix-btn-sm-h);
   border-radius: var(--miuix-btn-sm-radius);
@@ -153,16 +71,6 @@ html[data-ui-style="miuix"] .btn-block {
   min-height: var(--miuix-btn-block-h);
   border-radius: var(--miuix-btn-block-radius);
 }
-html[data-ui-style="miuix"] .btn-outline {
-  background: var(--token-bg);
-  border-color: transparent;
-  color: var(--text-main);
-}
-html[data-ui-style="miuix"] .btn-outline:hover:not(:disabled) {
-  background: var(--card-hover);
-  border-color: transparent;
-  color: var(--text-main);
-}
 html[data-ui-style="miuix"] .btn-secondary {
   background: var(--token-bg);
   border-color: transparent;
@@ -170,98 +78,6 @@ html[data-ui-style="miuix"] .btn-secondary {
 }
 html[data-ui-style="miuix"] .btn-secondary:hover:not(:disabled) {
   background: var(--card-hover);
-  border-color: transparent;
-}
-html[data-ui-style="miuix"] .log-level-group {
-  background: var(--token-bg);
-  border-color: transparent;
-  padding: 3px;
-  border-radius: var(--r-full);
-}
-html[data-ui-style="miuix"] .log-level-group .log-level-btn {
-  background: transparent;
-  color: var(--text-sub);
-  border-radius: var(--r-full);
-}
-html[data-ui-style="miuix"] .log-level-btn[aria-pressed="true"] {
-  background: var(--miuix-segment-active-bg);
-  color: var(--miuix-segment-active-fg);
-  box-shadow: var(--miuix-segment-active-shadow);
-}
-/* Miuix 标志性拨动开关（用于设置页 .toggle-row，纯 CSS 兼容 Chromium 84） */
-html[data-ui-style="miuix"] .toggle-row {
-  justify-content: space-between;
-  flex-direction: row-reverse;
-  align-items: center;
-  min-height: 48px;
-  padding: 8px 0;
-  color: var(--text-main);
-  font-weight: 500;
-}
-html[data-ui-style="miuix"] .toggle-row input[type="checkbox"] {
-  position: relative;
-  width: 46px;
-  height: 26px;
-  margin-top: 0;
-  border: 0;
-  border-radius: 999px;
-  background: var(--miuix-switch-off);
-  background-image: none;
-  transition: background-color 0.2s var(--ease-out);
-}
-html[data-ui-style="miuix"] .toggle-row input[type="checkbox"]::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--miuix-switch-knob);
-  box-shadow: var(--miuix-switch-knob-shadow);
-  transition: transform 0.2s var(--ease-out);
-}
-html[data-ui-style="miuix"] .toggle-row input[type="checkbox"]:checked {
-  background: var(--primary);
-  background-image: none;
-}
-html[data-ui-style="miuix"] .toggle-row input[type="checkbox"]:checked::after {
-  transform: translateX(20px);
-}
-html[data-ui-style="miuix"] .toggle-row input[type="checkbox"]:indeterminate {
-  background: var(--text-muted);
-  background-image: none;
-}
-html[data-ui-style="miuix"] .toggle-row input[type="checkbox"]:indeterminate::after {
-  transform: translateX(10px);
-}
-html[data-ui-style="miuix"] input[type="checkbox"] {
-  border-radius: 6px;
-}
-html[data-ui-style="miuix"] .modal-input,
-html[data-ui-style="miuix"] .log-search-input {
-  background: var(--token-bg);
-  border: 1.5px solid transparent;
-  border-radius: var(--r-sm);
-}
-html[data-ui-style="miuix"] .modal-input:focus,
-html[data-ui-style="miuix"] .log-search-input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-soft);
-}
-html[data-ui-style="miuix"] .modal-actions button {
-  border-radius: var(--r-full);
-  min-height: 44px;
-}
-html[data-ui-style="miuix"] .about-links a {
-  border-color: transparent;
-  border-radius: var(--r-md);
-}
-/* 面板不在 Tab 序列里（tabindex="-1"），路由后由脚本聚焦；无框风格下不画整圈描边 */
-html[data-ui-style="miuix"] [data-mobile-panel]:focus-visible {
-  outline: none;
-}
-html[data-ui-style="miuix"] #toast {
   border-color: transparent;
 }
 
@@ -286,15 +102,12 @@ html[data-ui-style="miuix"] #toast {
     min-height: 44px;
     min-width: 44px;
   }
-  html[data-ui-style="miuix"] header {
-    padding: 4px 2px 2px;
-  }
   html[data-ui-style="miuix"] header h1 {
     font-size: 21px;
     font-weight: 700;
   }
   /* 信息行在窄屏收紧：行高由内容决定，不占满触控行 */
-  html[data-ui-style="miuix"][data-theme] .info-row:not(.workspace-row) {
+  html[data-ui-style="miuix"][data-theme] .info-row {
     min-height: 36px;
     padding-block: 6px;
   }
@@ -315,20 +128,6 @@ html[data-ui-style="miuix"] #toast {
   html[data-ui-style="miuix"] button {
     transition-property: transform;
   }
-  html[data-ui-style="miuix"] .header-actions > button,
-  html[data-ui-style="miuix"] .header-actions > a {
-    border-radius: var(--r-full);
-  }
-  html[data-ui-style="miuix"] .header-actions .btn-outline {
-    background: var(--card-bg);
-    border-color: transparent;
-    box-shadow: var(--card-shadow);
-  }
-  html[data-ui-style="miuix"] .terminal-card {
-    padding: 10px 10px;
-    gap: 6px;
-    border-radius: 18px;
-  }
   /* Miuix 标志性悬浮胶囊底栏 (FloatingNavigationBar)：
      外留白 36dp、胶囊圆角、选中项浅主色底；列数由内容决定，不写死。 */
   html[data-ui-style="miuix"] .section-nav {
@@ -337,9 +136,6 @@ html[data-ui-style="miuix"] #toast {
     /* 底部间距与安全区取 max 而非相加：手势条存在时不再把胶囊额外抬高 */
     bottom: max(var(--nav-inset), env(safe-area-inset-bottom, 0px));
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-template-columns: none;
     gap: 0;
     padding: var(--miuix-nav-padding);
     border: 1px solid var(--hairline);
@@ -406,56 +202,11 @@ html[data-ui-style="miuix"] #toast {
     margin-top: 0;
     border-radius: 26px;
   }
-  /* 移动端紧凑尺寸：视觉高度与触控高度分离。
-     沿用 KimiCode-for-fnOS 1.3.0 已验证的做法——按钮可见 38px（小操作 32px），
-     触控命中区仍保持 44px，既不显得笨重又不牺牲可点性。 */
-  html[data-ui-style="miuix"] .btn,
-  html[data-ui-style="miuix"] .btn-sm {
-    min-height: 44px;
-    padding-inline: 10px;
-    border-block: 3px solid transparent;
-    border-radius: 16px;
-    background-clip: padding-box;
-  }
-  html[data-ui-style="miuix"] .btn-xs {
-    min-height: 44px;
-    padding-inline: var(--sp-2);
-    border-block: 6px solid transparent;
-    border-radius: 16px;
-    background-clip: padding-box;
-  }
+
   /* 带描边的幽灵按钮不能套透明上下边框，否则只剩左右两条边 */
   html[data-ui-style="miuix"] .btn-danger-ghost {
     border-block: 1px solid var(--danger-border);
     background-clip: border-box;
-  }
-  /* 图标按钮只有 44px 宽，6px 透明边框会把内容盒挤到 32px，
-     图标几乎贴边；透明边框只适合带文字的按钮。 */
-  html[data-ui-style="miuix"] .icon-button,
-  html[data-ui-style="miuix"] .btn-xs.icon-button {
-    border-block: 1px solid transparent;
-  }
-  html[data-ui-style="miuix"] .card-title > .btn-xs {
-    margin-block: -6px;
-  }
-  html[data-ui-style="miuix"] .btn-outline.btn-xs {
-    color: var(--text-sub);
-  }
-  html[data-ui-style="miuix"] .modal-actions button {
-    min-height: 44px;
-    padding-inline: 12px;
-    border-block: 3px solid transparent;
-    border-radius: 16px;
-    background-clip: padding-box;
-  }
-  /* 行内小操作（如版本行的"下载"）：视觉更紧凑，命中区另算 */
-  html[data-ui-style="miuix"] .engine-row .btn-sm,
-  html[data-ui-style="miuix"] .engine-row .btn-xs {
-    min-width: 44px;
-    min-height: 36px;
-    padding-inline: 10px;
-    border-width: 1px;
-    border-radius: 10px;
   }
 }
 

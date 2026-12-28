@@ -1,0 +1,46 @@
+@import './base.css';
+@import './console-fnos.css';
+@import './console-miuix.css';
+
+@media (max-width: 768px) {
+  html[data-ui-style] {
+    --bar-height: 50px;
+    --bar-padding: 4px 2px;
+    --bar-space: 76px;
+    --bar-scroll: calc(var(--bar-space) + 8px);
+    --bar-inset: 12px;
+    --bar-bottom: calc(var(--bar-inset) + env(safe-area-inset-bottom, 0px));
+    --bar-radius: var(--r-full);
+    --bar-surface: var(--card-bg);
+    scroll-padding-bottom: calc(var(--bar-scroll) + env(safe-area-inset-bottom, 0px));
+  }
+  html[data-ui-style="miuix"] {
+    --bar-space: 96px;
+  }
+  html[data-ui-style] body {
+    padding-bottom: calc(var(--bar-space) + env(safe-area-inset-bottom, 0px));
+  }
+  html[data-ui-style] .section-nav a {
+    min-height: var(--bar-height);
+    padding: var(--bar-padding);
+    gap: 3px;
+    overflow-wrap: anywhere;
+  }
+  html[data-ui-style="fnos"] .section-nav {
+    padding: 5px max(6px, env(safe-area-inset-right, 0px)) calc(5px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
+  }
+  html[data-ui-style="miuix"] .section-nav {
+    left: max(var(--bar-inset), env(safe-area-inset-left, 0px));
+    right: max(var(--bar-inset), env(safe-area-inset-right, 0px));
+    bottom: var(--bar-bottom);
+    gap: 0;
+    padding: 5px 6px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-full);
+    background: var(--bar-surface);
+    box-shadow: var(--shadow-pop);
+  }
+  html[data-ui-style="miuix"] .section-nav a {
+    border-radius: var(--bar-radius);
+  }
+}

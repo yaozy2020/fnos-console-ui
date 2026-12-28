@@ -1,0 +1,73 @@
+@import './miuix-common.css';
+html[data-ui-style="miuix"]:where([data-theme]) {
+  --r-xs: 12px;
+  --r-sm: 14px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  /* 卡片圆角取 Miuix 官方 CardDefaults.CornerRadius = 16dp */
+  --card-radius: var(--r-md);
+  --card-padding-block: 20px;
+  --card-padding-inline: 22px;
+  --card-inset: 16px;
+  --nav-radius: var(--r-full);
+  /* 悬浮导航外留白取 FloatingNavigationBarDefaults.HorizontalOutSidePadding = 36dp */
+  --nav-inset: 36px;
+  --card-highlight: none;
+  /* 密度：Miuix 留白比 fnOS 宽 */
+  --row-h: 48px;
+  --ctl-h: 40px;
+  --pad-x: 16px;
+  --pad-row: 18px;
+  --group-gap: 12px;
+  --group-inset: 12px;
+  /* 按钮尺寸档：胶囊操作是 Miuix 的语言。消费方主题层可覆盖，
+     保留各自原有的尺寸档。 */
+  --miuix-btn-sm-h: 34px;
+  --miuix-btn-sm-radius: 12px;
+  --miuix-btn-xs-h: 30px;
+  --miuix-btn-xs-pad: 12px;
+  --miuix-btn-xs-radius: var(--r-full);
+  --miuix-btn-block-h: 44px;
+  --miuix-btn-block-radius: 14px;
+}
+
+/* Miuix 表面、布局与控件语言：无框大标题顶栏、大圆角无描边卡片、胶囊操作、拨动开关 */
+html[data-ui-style="miuix"] .brand-info h1 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+/* 低优先级兜底，允许消费方选择尺寸档。 */
+:where(html[data-ui-style="miuix"] .btn-sm) {
+  min-height: var(--miuix-btn-sm-h);
+  border-radius: var(--miuix-btn-sm-radius);
+}
+:where(html[data-ui-style="miuix"] .btn-xs) {
+  min-height: var(--miuix-btn-xs-h);
+  padding: 0 var(--miuix-btn-xs-pad);
+  border-radius: var(--miuix-btn-xs-radius);
+}
+:where(html[data-ui-style="miuix"] .btn-block) {
+  min-height: var(--miuix-btn-block-h);
+  border-radius: var(--miuix-btn-block-radius);
+}
+
+@media (max-width: 768px) {
+  html[data-ui-style="miuix"]:where([data-theme]) {
+    --card-radius: 20px;
+    --card-padding-block: 16px;
+    --card-padding-inline: 16px;
+    --nav-radius: var(--r-full);
+  }
+  html[data-ui-style="miuix"] .brand-info h1 {
+    font-size: 21px;
+    font-weight: 700;
+  }
+}
+
+/* 模糊不支持时的不透明降级（遵循 miuix-guidelines blur fallback 规则） */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-ui-style="miuix"] .section-nav {
+    background: var(--card-bg);
+  }
+}

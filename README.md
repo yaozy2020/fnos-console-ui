@@ -17,34 +17,18 @@ fnOS 控制台共享 UI 层：品牌中立的**骨架 CSS** + **Miuix 风格层*
 
 `css/*.css` 里**没有任何颜色字面量**——颜色一律来自 `var(--*)`，由消费方主题文件提供。
 
-## 引入顺序（不能改）
+## 控制台入口与引入顺序
 
-两套风格层（`css/fnos.css`、`css/miuix.css`）分别由 `html[data-ui-style="fnos"]` 与 `html[data-ui-style="miuix"]` 门控，运行时按 `data-ui-style` 互斥命中，并非导入时二选一。支持运行时切换风格的消费方会**同时引入两套风格层**，并与各自的一套 `styles/theme.css`、`styles/local.css` 组合。
+两端管理页使用 `fnos-console-ui/css/console.css`，它组合 `base.css`、`console-fnos.css`、`console-miuix.css` 和移动导航。新版外观预览单独按 `base.css` → `fnos.css` → `miuix.css` 引入。两种入口共用 `miuix-common.css`，运行时按 `html[data-ui-style]` 切换风格；每页只选一套入口。
 
-当前两个消费方的实际引入顺序如下：
+- QwenPaw：`styles/console.css` → `styles/theme.css` → `styles/local.css`。
+- KimiCode：`styles/local.css` → `styles/console.css` → `styles/theme.css` → `styles/fnos.css`。
 
-```ts
-// QwenPaw-for-fnOS (web/src/main.ts)
-// 本地层排在共享层之后，靠“后者胜出”守住原有层叠结果
-import 'fnos-console-ui/css/base.css'
-import 'fnos-console-ui/css/fnos.css'
-import 'fnos-console-ui/css/miuix.css'
-import './styles/theme.css'
-import './styles/local.css'
-```
+应用的 `styles/console.css` 先导入共享入口，再提供业务规则。仅安装 `0.7.0` 时，Vite 把样式入口指向 `styles/console-legacy.css`，把 `fnos-console-ui/console` 指向 `web/src/legacy/index.ts`。过渡期只改共享库 `src/console/`，同步同名文件到两端 `web/src/legacy/`；`console.d.ts` 为旧包补子路径类型。联合检查逐文件核对镜像，构建候选版时排除整个 `legacy/` 和旧样式入口。
 
-```ts
-// KimiCode-for-fnOS (web/src/main.ts)
-// 本地层排在共享层之前，主题层最后用双属性选择器提权覆盖颜色与组件几何 token
-import './styles/local.css'
-import 'fnos-console-ui/css/base.css'
-import 'fnos-console-ui/css/fnos.css'
-import 'fnos-console-ui/css/miuix.css'
-import './styles/theme.css'
-```
+新包提交可下载后，两端依赖及锁文件一起钉到同一提交，删除两端的 `web/src/legacy/`、`styles/console-legacy.css` 和旧包别名，移除联调工具中的镜像校验及过滤，再跑双端回归。
 
-两套风格层在运行时互斥，同一属性不会同时命中（由不变量第 8 条守卫）。
-消费方选择哪种本地层落位方式，取决于抽取 `styles/local.css` 时所依据的层叠基准；引入后不得随意调换相对顺序。
+一个 `#consoleRoot` 直接包含跳转链接、`MxSectionNav` 和 `main#main.main-content[tabindex="-1"]`。标题可在根下或正文内。桌面与移动共用导航；≤768px 时按可见链接自动等分，隐藏品牌，短标签替换长标签。`--bar-height`、`--bar-padding`、`--bar-space`、`--bar-scroll`、`--bar-inset` 和 `--bar-bottom` 分别控制单项高度、内边距、正文底部留白、滚动留白、两侧和底部偏移。业务 ID、分区锚点和安装状态由应用维护。
 
 ## 标准
 
@@ -56,20 +40,20 @@ import './styles/theme.css'
 | 消费方主题 | 全部颜色与品牌调色板（`styles/theme.css`） | 自由 |
 | 消费方本地层 | 该项目独有的结构差异与项目几何覆盖（`styles/local.css`） | 自由，但不得复制共享层已有规则 |
 
-### 写法标准
+### 独立组件选型（存量页面按保形要求迁移）
 
 - **卡片**：`MxCard` + `#header` 插槽，标题写 `<h2 class="card-heading">`（图标 + 文字，图标 20px 由共享层给），不要再造项目自己的标题类。
 - **空状态**：`MxEmpty` 的图标尺寸由组件负责（Miuix 28px、飞牛 56px 线性图标），消费方不要再写 `.mx-empty__icon svg`。
 - **图标按钮**：`<MxButton square aria-label="…">`，命中区固定 44px（`--mx-square-size` 可覆盖），不要再用项目 CSS 把按钮压成方形。
-- **提示**：轻量提示统一 `useToast().push({ message, tone, timeout, action })` + 根部挂一次 `<MxToasts />`；只有常驻进度 / 忙碌态才写项目自己的固定条。
+- **提示**：轻量提示统一 `useToast().push({ message, tone, timeout, action })`，新页面在根部挂一次 `<MxToasts />`。QwenPaw 保留 `#toast`，只显示自己的最新一条，2.5 秒后隐藏；弹窗内的复制反馈由弹窗自己的 `role="status"` 播报。
 - **表单**：`MxField` + `MxInput` / `MxSelect`（`id` / `describedBy` 由 `MxField` 下发）；开关用 `MxSwitch`（`<button role="switch">`，`<label for>` 不生效，可见文案要自己做成可点击元素 + `aria-label`）。
-- **对话框**：`MxDialog`（焦点陷阱、Esc、背景点击、滚动锁定、关闭后归还焦点都由组件负责；窄屏为底部抽屉，可从 grabber / 标题区下滑关闭），不要再用原生 `<dialog>` 或自绘遮罩。
-- **玻璃**：默认关闭。在根节点写 `data-glass="on"` 才启用，只作用于 Miuix 的悬浮胶囊底栏与下拉浮层；色层、描边、模糊半径来自 `--glass-tint` / `--glass-stroke` / `--glass-blur`。系统开启"减少透明度"或浏览器不支持背景模糊时自动回退到不透明表面。
+- **对话框**：两端的「关于」使用基于原生 `<dialog>` 的 `MxAboutDialog`。独立弹窗使用 `MxDialog`（焦点陷阱、Esc、背景点击、滚动锁定、关闭后归还焦点都由组件负责；窄屏为底部抽屉，可从 grabber / 标题区下滑关闭）。
   头部内容用 `#head` 插槽；需要自定义 `aria-labelledby` / `aria-describedby` 时传 `panel-attrs`；
   外部按 class 断言开关状态时加 `keep-mounted`（关闭后保留 DOM、隐藏并去掉 `active` 类）。
+- **玻璃**：默认关闭。在根节点写 `data-glass="on"` 才启用，只作用于 Miuix 的悬浮胶囊底栏与下拉浮层；色层、描边、模糊半径来自 `--glass-tint` / `--glass-stroke` / `--glass-blur`。系统开启"减少透明度"或浏览器不支持背景模糊时自动回退到不透明表面。
 - **组件内部不写语义化地标元素**：卡片头与对话框头一律用 `<div>`，不要用 `<header>` / `<footer>`——
   消费方的全局元素规则（如 `header { … }`）会污染组件内部，测试里的 `locator('header')` 也会撞上严格模式。
-- **导航**：`MxNav`（桌面侧栏 / 移动底栏与悬浮胶囊都由组件负责），消费方只提供 token 与网格落位。
+- **导航**：两端管理页使用 `MxSectionNav`；应用处理 `select` 事件、路由与焦点恢复，品牌与自定义图标使用插槽。`MxNav` 用于独立的组件预览。
 - **死规则**：迁移后按源码引用清理项目 CSS——选择器里只要有一个 class 在源码（模板 + 脚本 + 共享组件）里不出现，这条规则就必须删掉。
   例外：`:not(.x)` 里的 class 不算（元素没有该 class 时选择器照样命中）。
 
@@ -92,15 +76,9 @@ import './styles/theme.css'
 
 带行为的部分做成组件，纯样式仍留在 `css/*.css`。组件样式只用主题 token，不写颜色字面量。
 
-> **组件与当前 UI 不同构。** `Mx*` 组件是按第三版设计稿写的，结构与类名
-> （`mx-card__*` / `mx-status__*`）自成一套，与两个应用现在用的
-> `.card` / `.card-title` / `.status-head` 不同。直接换过去会改掉界面观感，
-> 而第三版设计已被否决，所以这两个应用目前**不使用** `Mx*` 组件 ——
-> 它们统一的是骨架类名与几何 token，不是组件实例。
+> 两端均使用根入口的 `MxSectionNav` 及 `fnos-console-ui/console` 子路径的 `MxAboutDialog`、`MxPreferenceGroup`。子路径导出 Vue 源码，复用消费方的应用样式，触屏弹窗按钮的最小尺寸由组件保证。其余组件按需迁移，替换前验证计算样式和交互。
 >
-> 要新增界面时，先看 `css/base.css` 里有没有现成的类；有就直接用类，
-> 没有再考虑 `Mx*`。把 `Mx*` 组件接进现有页面之前，先做一次计算样式对比，
-> 确认观感没变。
+> 浏览器构建通过 `browser` 条件将 `fnos-console-ui/toast` 指向 `src/toast.ts`，和根入口、`MxToasts` 共用一个队列。Node 的默认子路径继续加载 `dist/toast.js`。
 
 | 组件 | 作用 | 关键行为 |
 | --- | --- | --- |
@@ -111,7 +89,10 @@ import './styles/theme.css'
 | `MxInput` | 文本输入 | `v-model`、错误态；触控下 44px + 16px 字号（避免 iOS 聚焦缩放）；`ref.focus()` 可用 |
 | `MxSelect` | 下拉选择 | 原生 `<select>`，保留键盘与移动端系统选择器 |
 | `MxDialog` | 对话框 | 桌面居中 / 窄屏底部抽屉；焦点陷阱（只算可见可聚焦元素）、Esc（`close-on-esc`）、背景点击（`close-on-backdrop`）、滚动锁定、关闭后归还焦点；初始焦点优先 `[data-mx-autofocus]`，其次跳过关闭按钮；`#head` 插槽自定义头部、`panel-attrs` 追加面板属性、`keep-mounted` 保留关闭后的 DOM；窄屏抽屉可从 grabber / 标题区下滑关闭，松手不够远回弹 |
-| `MxNav` | 分区导航 | ≥769px 竖向侧栏 / ≤768px 底部标签栏（miuix 下为悬浮胶囊，带安全区）；`brand` 插槽、`shortLabel` 窄屏短文案、方向键 roving tabindex、`aria-current`；条目可带 `href`（渲染为 `<a>`）与 `attrs`，`select` 事件把原始鼠标/键盘事件交给消费方（消费方自己决定是否 `preventDefault`） |
+| `MxAboutDialog` | 控制台关于弹窗 | `open()` / `close()`；版本、链接、FAQ 与复制文案由应用传入，`#runtime` 插槽展示运行信息。打开时聚焦顶部关闭按钮，复制反馈在弹窗内播报，异步结果仅对当前打开的本次复制生效 |
+| `MxPreferenceGroup` | 主题、风格和语言 | `options`、`active` 与 `select` 控制选择。默认原生单选卡片；传入 `buttons: { groupId, labelId }` 则为带 `aria-pressed` 的按钮组 |
+| `MxSectionNav` | 管理页分区导航 | `active` 标记当前链接，`select` 传递分区 ID 和原始事件，`brand` / `icon` 插槽保留业务差异，窄屏用 `shortLabel`，无障碍名称保留长标签 |
+| `MxNav` | 独立导航 | ≥769px 竖向侧栏 / ≤768px 底部标签栏（miuix 下为悬浮胶囊，带安全区）；`brand` 插槽、`shortLabel` 窄屏短文案、方向键 roving tabindex、`aria-current`；条目可带 `href`（渲染为 `<a>`）与 `attrs`，`select` 事件把原始鼠标/键盘事件交给消费方（消费方自己决定是否 `preventDefault`） |
 | `MxToasts` + `useToast()` | 提示条 | 命令式 `push({ message, tone, timeout, action })`，`aria-live` 播报；触摸横向滑动关闭（退场方向与拖动一致），`hold(id)` / `release(id)` 暂停与恢复自动关闭 |
 | `MxEmpty` | 空状态 | 图标 / 标题 / 说明 / 操作插槽；图标尺寸（28px 线性图标）由组件负责 |
 | `MxSpinner` | 载入指示 | 跟随 `currentColor`，传 `label` 时播报 |
@@ -145,13 +126,13 @@ const autostart = ref(false)
 > **TypeScript 配置前提（经根入口导入时）**：根入口 `fnos-console-ui` 直接暴露源码 `src/index.ts`，
 > 其中 `./theme` 与 `./i18n` 使用显式 `.ts` 扩展名相对导入。消费端做类型检查需 TypeScript ≥ 5.7 并在
 > `tsconfig.json` 开启 `"allowImportingTsExtensions": true` 与 `"noEmit": true`（`skipLibCheck` 不能替代，
-> 它只跳过 `.d.ts`）。仅经子路径 `./theme` / `./i18n` / `./toast` / `./polling` 消费编译产物则无此要求。
+> 它只跳过 `.d.ts`）。子路径 `./theme` / `./i18n` / `./polling` 使用编译产物；`./toast` 在浏览器构建时加载 TypeScript 源码，默认条件下加载编译产物。
 
 交互契约（所有组件共同遵守）：
 
 - 触控设备（`pointer: coarse`）命中区不小于 44px，视觉尺寸不变；
 - 焦点可见：`:focus-visible` 用 `--primary` 描边；
-- 键盘可达：开关 Space/Enter、导航方向键、对话框 Tab 陷阱 + Esc；
+- 键盘可达：开关 Space/Enter、`MxSectionNav` 原生链接 Tab/Enter、`MxNav` 方向键、对话框 Tab 陷阱 + Esc；
 - 动效统一走 `--dur-fast` / `--dur-med` + `--ease-out`，`prefers-reduced-motion` 下收敛；
 - 移动端安全区：底部导航与抽屉使用 `env(safe-area-inset-*)`。
 
@@ -248,7 +229,7 @@ token 体系、动效曲线和组件命名可以参考。本仓库面向 fnOS �
 
 ```bash
 npm install
-npm run check        # 八条不变量（其中词典对齐为条件检查）
+npm run check        # 八条不变量与 CSS 边界检查（词典对齐为条件检查）
 npm run typecheck    # vue-tsc --noEmit（组件与模块自身）
 npm test             # 单元测试 + 可选的 QwenPaw 行为对照（通过 QWENPAW_WEB_SRC 指定）
 npm run build:demo   # 构建组件预览页
@@ -285,13 +266,19 @@ Chrome/Edge 111、Firefox 114、Safari 16.4。只对已知兼容问题保留局�
 
 ## 改动如何验证
 
-本仓库的 CSS 层是从两个项目的原样式表抽离的，抽离时按下面的标准验收：
+在三个仓库各自按锁文件安装依赖，准备 Node 24、`tar` 和 Chromium。在共享库运行：
 
-- 无头 Chrome 抓取每个「主题 × 风格 × 视口」组合下**所有元素的全部计算样式与盒模型**（含展开隐藏元素、强制 hover/focus/active 的 mutated 态），改前改后逐属性比对，差异必须为 0；
-- 同组组合的整页截图像素比对，差异必须为 0 px；
-- 消费方仓库的 `vue-tsc --noEmit`、单测与构建保持通过。
+```bash
+KIMICODE_ROOT=/path/to/KimiCode-for-fnOS \
+QWENPAW_ROOT=/path/to/QwenPaw-for-fnOS \
+COMPARE_CHROMIUM=/path/to/chromium npm run verify:consumers
+```
 
-后续改动共享层时，请沿用同样的标准。
+默认目录分别为 `../KimiCode-for-fnOS` 和 `../qwenpaw/QwenPaw-for-fnOS`。命令先检查共享层和词典，`npm pack` 一次；两个应用各自复制构建输入，用锁定包和解包后的候选包分别执行类型检查、生产构建。其余依赖链接到各应用已安装的目录，核对安装记录与锁文件。临时副本退出时清理。QwenPaw 两次构建均须通过原有体积预算。
+
+- 用本地 API 替身在飞牛/Miuix、深/浅和 1440/768/390px 共 12 个组合中加载页面。对比概览的 `body` 后代、打开的关于弹窗和外观选项，按标签、ID、类与出现次序核对 35 项计算属性与盒模型（位置、尺寸容差 0.5 CSS px）。关于弹窗取样时，参照页定位到顶部关闭按钮；受测页首次打开和滚动后重开均须自行回到顶部。缺资源、脚本异常、页面未就绪、主题不符、任意差异均非零退出。
+- 另验必需主题变量、唯一挂载根、键盘跳转与焦点、导航留白、320px 触控区、跟随系统、跨标签同步、语言切换、复制失败及异步结果过期。`KIMICODE_BASELINE_HTML` 和 `QWENPAW_BASELINE_HTML` 可追加历史产物与当前锁定版的对照；`COMPARE_SCREENSHOTS` 指定目录保存 390px 候选版截图。
+- `npm run verify:consumers -- --with-tests` 还会在锁定版与候选版副本中分别运行两端 `web/test/*.test.mjs`，含 QwenPaw 严格模式浏览器测试。指定 `COMPARE_CHROMIUM` 可共用同一浏览器。
 
 ### 计算样式对比怎么跑
 
@@ -318,6 +305,7 @@ COMPARE_API_SCOPE=kc \
 - `COMPARE_PREFIX`：应用挂载前缀，静态资源的路径要靠它剥离。
 - `COMPARE_STYLE_KEY` / `COMPARE_THEME_KEY`：风格与深浅色在 localStorage 里的键。
 - `COMPARE_API_SCOPE`：API 替身的分组前缀，QwenPaw 用 `qp`，KimiCode 用 `kc`。
+- `COMPARE_CONTRACT`：设为 `tokens.contract.json` 路径，启用主题契约、关于、外观与交互检查。单独调用脚本默认只比较概览；`verify:consumers` 自动传入候选包契约。
 
 差异不为 0 时，输出 JSON 里逐条列出选择器与属性差值，按选择器反查规则即可。
 `tools/trace-matched-styles.mjs` 用浏览器的 matched styles 指出某个元素命中了

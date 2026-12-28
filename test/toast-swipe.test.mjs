@@ -60,9 +60,11 @@ export default defineConfig({
 })
 `)
   fs.writeFileSync(path.join(fixtureDir, 'src', 'main.ts'), `import { createApp, h } from 'vue'
-import { MxToasts, useToast } from '../../src/index'
+import { MxToasts, useToast as rootToast } from 'fnos-console-ui'
+import { useToast } from 'fnos-console-ui/toast'
 
-const { push } = useToast()
+const { push, toasts } = useToast()
+;(window as any).__sameQueue = rootToast().toasts === toasts
 ;(window as any).__push = (input: Record<string, unknown>) => push(input as any)
 
 createApp({
@@ -140,6 +142,7 @@ test('MxToasts 横向滑动：大幅滑出移除、小幅回弹、鼠标不触�
   const errors = []
   page.on('pageerror', (e) => errors.push(String(e)))
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html`)
+  assert.equal(await page.evaluate(() => window.__sameQueue), true, '根入口与子路径应共享队列')
   await pushToast(page)
 
   // 横向手势归组件，纵向滚动仍交给浏览器

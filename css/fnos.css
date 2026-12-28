@@ -13,11 +13,6 @@
      · 侧栏贴左通高，选中项浅主色底 + 主色文字；
      · 状态块用浅语义底横幅，指标用浅底方块。
    主色沿用消费方品牌色，状态色沿用语义色。 */
-
-/* 几何 token 块用双属性选择器提权到 (0,2,1)：
-   消费方主题层是 html[data-ui-style="fnos"][data-theme="light"]，同样是
-   (0,2,1)，但本文件在消费方之后加载，靠顺序决胜。几何是风格层的职责，
-   消费方主题层只该提供颜色。 */
 html[data-ui-style="fnos"]:where([data-theme]) {
   --r-xs: 6px;
   --r-sm: 8px;
@@ -135,10 +130,6 @@ html[data-ui-style="fnos"] .card {
   box-shadow: none;
 }
 
-html[data-ui-style="fnos"] [data-mobile-panel]:focus-visible {
-  outline: none;
-}
-
 html[data-ui-style="fnos"] .card-title {
   font-size: var(--card-title-size);
   font-weight: 600;
@@ -172,9 +163,7 @@ html[data-ui-style="fnos"] .card-actions {
   gap: var(--sp-2);
 }
 
-html[data-ui-style="fnos"] .card > .card-actions,
-html[data-ui-style="fnos"] .service-actions,
-html[data-ui-style="fnos"] #version > .card-actions {
+html[data-ui-style="fnos"] .card > .card-actions {
   padding-top: var(--sp-1);
   border-top: 0;
 }
@@ -231,8 +220,7 @@ html[data-ui-style="fnos"] .info-label {
   color: var(--text-muted);
 }
 
-html[data-ui-style="fnos"] .info-val,
-html[data-ui-style="fnos"] #valVersion {
+html[data-ui-style="fnos"] .info-val {
   font-family: inherit;
   font-variant-numeric: tabular-nums;
   color: var(--text-main);
@@ -410,36 +398,6 @@ html[data-ui-style="fnos"] .toggle-row input[type="checkbox"]:focus-visible {
   outline-offset: 2px;
 }
 
-/* 分段选项：浅底容器，选中项填充主色 */
-html[data-ui-style="fnos"] .log-level-group {
-  gap: 2px;
-  padding: 2px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--token-bg);
-}
-
-html[data-ui-style="fnos"] .log-level-group .log-level-btn,
-html[data-ui-style="fnos"] .log-level-btn {
-  border: 0;
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--text-sub);
-  box-shadow: none;
-}
-
-html[data-ui-style="fnos"] .log-level-btn:hover:not(:disabled) {
-  background: var(--card-hover);
-  color: var(--text-main);
-}
-
-html[data-ui-style="fnos"] .log-level-btn[aria-pressed="true"],
-html[data-ui-style="fnos"] .log-level-group .log-level-btn[aria-pressed="true"] {
-  background: var(--primary);
-  color: var(--on-primary);
-  font-weight: 600;
-}
-
 /* 运行指标：浅底方块，图标与标签用中性色 */
 html[data-ui-style="fnos"] .stat {
   padding: 12px 14px;
@@ -504,7 +462,7 @@ html[data-ui-style="fnos"] .status-description {
   font-size: var(--fs-footnote1);
 }
 
-/* 提示条、弹窗与 Toast */
+/* 提示条与弹窗 */
 html[data-ui-style="fnos"] .notice {
   padding: 10px 12px;
   border-color: transparent;
@@ -536,10 +494,6 @@ html[data-ui-style="fnos"] .about-dialog {
 }
 
 html[data-ui-style="fnos"] .modal-actions button {
-  border-radius: var(--r-sm);
-}
-
-html[data-ui-style="fnos"] #toast {
   border-radius: var(--r-sm);
 }
 
@@ -681,11 +635,6 @@ html[data-ui-style="fnos"] .empty-title {
     font-size: var(--fs-body1);
   }
 
-  html[data-ui-style="fnos"] .log-level-group .log-level-btn,
-  html[data-ui-style="fnos"] .log-level-btn {
-    min-height: 44px;
-  }
-
   html[data-ui-style="fnos"] .section-nav,
   html[data-ui-style="fnos"] #consoleRoot > .section-nav {
     position: fixed;
@@ -694,9 +643,6 @@ html[data-ui-style="fnos"] .empty-title {
     bottom: 0;
     z-index: 5000;
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-template-columns: none;
     gap: 0;
     width: auto;
     max-width: none;
@@ -758,8 +704,7 @@ html[data-ui-style="fnos"] .empty-title {
 }
 
 @media (forced-colors: active) {
-  html[data-ui-style="fnos"] .section-nav a[aria-current="page"],
-  html[data-ui-style="fnos"] .log-level-btn[aria-pressed="true"] {
+  html[data-ui-style="fnos"] .section-nav a[aria-current="page"] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }

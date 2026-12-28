@@ -1,7 +1,6 @@
 {
   "description": "共享 CSS 层引用、但必须由消费方主题文件提供的 token。check.mjs 会校验这里的清单与 css/*.css 的引用保持一致。",
   "required": [
-    "--auth-frame-bg",
     "--bg",
     "--brand-icon-bg",
     "--brand-icon-border",
@@ -30,9 +29,6 @@
     "--log-terminal-border",
     "--log-terminal-text",
     "--log-warn",
-    "--miuix-segment-active-bg",
-    "--miuix-segment-active-fg",
-    "--miuix-segment-active-shadow",
     "--miuix-switch-knob",
     "--miuix-switch-knob-shadow",
     "--miuix-switch-off",

@@ -9,6 +9,7 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./console": "./src/console/index.ts",
     "./theme": {
       "types": "./dist/theme.d.ts",
       "default": "./dist/theme.js"
@@ -19,6 +20,7 @@
     },
     "./toast": {
       "types": "./dist/toast.d.ts",
+      "browser": "./src/toast.ts",
       "default": "./dist/toast.js"
     },
     "./polling": {
@@ -33,6 +35,7 @@
       "types": "./dist/clipboard.d.ts",
       "default": "./dist/clipboard.js"
     },
+    "./css/console.css": "./css/console.css",
     "./css/base.css": "./css/base.css",
     "./css/miuix.css": "./css/miuix.css",
     "./css/fnos.css": "./css/fnos.css",
@@ -65,11 +68,12 @@
     "vue-tsc": "^3.1.0"
   },
   "scripts": {
-    "check": "npm run build && node tools/check.mjs",
+    "check": "npm run build && node tools/check.mjs && node --test test/style-boundary.test.mjs",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "test": "node --test \"test/*.test.mjs\"",
     "build:demo": "vite build --config vite.config.ts",
     "verify:demo": "node tools/verify-demo.cjs",
+    "verify:consumers": "node tools/verify-consumers.mjs",
     "build": "tsc -p tsconfig.build.json",
     "prepublishOnly": "npm run build"
   },
