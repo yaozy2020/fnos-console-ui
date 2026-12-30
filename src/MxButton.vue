@@ -121,7 +121,7 @@ withDefaults(defineProps<{
   background: var(--primary-soft);
 }
 .mx-btn--danger {
-  background: var(--danger);
+  background: var(--danger-fill);
   color: var(--on-danger);
 }
 .mx-btn--danger:hover:not(:disabled) {

@@ -83,7 +83,7 @@ function cancel() {
   color: var(--on-primary);
 }
 .mx-confirm__ok--danger {
-  background: var(--danger);
+  background: var(--danger-fill);
   color: var(--on-danger);
 }
 .mx-confirm__cancel:hover {
