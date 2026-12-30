@@ -24,9 +24,9 @@ fnOS 控制台共享 UI 层：品牌中立的**骨架 CSS** + **Miuix 风格层*
 - QwenPaw：`styles/console.css` → `styles/theme.css` → `styles/local.css`。
 - KimiCode：`styles/local.css` → `styles/console.css` → `styles/theme.css` → `styles/fnos.css`。
 
-应用的 `styles/console.css` 先导入共享入口，再提供业务规则。仅安装 `0.7.0` 时，Vite 把样式入口指向 `styles/console-legacy.css`，把 `fnos-console-ui/console` 指向 `web/src/legacy/index.ts`。过渡期只改共享库 `src/console/`，同步同名文件到两端 `web/src/legacy/`；`console.d.ts` 为旧包补子路径类型。联合检查逐文件核对镜像，构建候选版时排除整个 `legacy/` 和旧样式入口。
+从 `0.8.0` 起，两端直接从 `fnos-console-ui/console` 引入 `MxAboutDialog` 和 `MxPreferenceGroup`。组件只在共享库的 `src/console/` 维护。应用的 `styles/console.css` 先导入共享样式入口，再提供业务规则。
 
-新包提交可下载后，两端依赖及锁文件一起钉到同一提交，删除两端的 `web/src/legacy/`、`styles/console-legacy.css` 和旧包别名，移除联调工具中的镜像校验及过滤，再跑双端回归。
+升级时，等 GitHub 归档可下载后，将两端 `web/package.json` 和 `web/package-lock.json` 一起更新到同一个 `https://codeload.github.com/yaozy2020/fnos-console-ui/tar.gz/<40 位提交 SHA>`，核对版本和归档的 SHA-512 校验值，在两个 `web/` 目录分别执行 `npm ci`。开发联测时可以直接对照本地候选包和两端的锁定包，无需提前更新应用依赖。
 
 一个 `#consoleRoot` 直接包含跳转链接、`MxSectionNav` 和 `main#main.main-content[tabindex="-1"]`。标题可在根下或正文内。桌面与移动共用导航；≤768px 时按可见链接自动等分，隐藏品牌，短标签替换长标签。`--bar-height`、`--bar-padding`、`--bar-space`、`--bar-scroll`、`--bar-inset` 和 `--bar-bottom` 分别控制单项高度、内边距、正文底部留白、滚动留白、两侧和底部偏移。业务 ID、分区锚点和安装状态由应用维护。
 
@@ -64,6 +64,8 @@ fnOS 控制台共享 UI 层：品牌中立的**骨架 CSS** + **Miuix 风格层*
 - `required`：消费方必须在**每个主题组合**里都定义（`npm run check` 会核对引用与契约完全一致）；
   其中 `--on-primary` / `--on-danger` 是实心按钮上的前景色，**不要**与 `--primary-text` 混用：
   `--primary-text` 是 `--primary-soft` 底上的文字/图标色；
+  `--danger-fill` 是实心危险按钮的填充色，必须与 `--on-danger` 达到 4.5:1；
+  `--danger-text` 是浅底上的文字色，不能拿来当实心填充（深色主题下它是浅红，配 `--on-danger` 达不到对比度）；
 - `optional`：`--font-mono` —— 沿用既有写法，无回退且两个消费方当前都未定义，补上会改变渲染，由消费方自行决定。
 
 `npm run check` 会校验契约与 `css/*.css` 的引用保持一致（不多不少）。
@@ -274,7 +276,7 @@ QWENPAW_ROOT=/path/to/QwenPaw-for-fnOS \
 COMPARE_CHROMIUM=/path/to/chromium npm run verify:consumers
 ```
 
-默认目录分别为 `../KimiCode-for-fnOS` 和 `../qwenpaw/QwenPaw-for-fnOS`。命令先检查共享层和词典，`npm pack` 一次；两个应用各自复制构建输入，用锁定包和解包后的候选包分别执行类型检查、生产构建。其余依赖链接到各应用已安装的目录，核对安装记录与锁文件。临时副本退出时清理。QwenPaw 两次构建均须通过原有体积预算。
+默认目录分别为 `../KimiCode-for-fnOS` 和 `../qwenpaw/QwenPaw-for-fnOS`。`verify:consumers` 先核对两端的依赖清单、锁文件与安装记录，确认两端共享库的版本、固定提交和归档校验值一致，再检查共享层并执行一次 `npm pack`。每个应用检查词典后，分别用锁定包和解包后的本地候选包执行类型检查、生产构建。其余依赖链接到各应用已安装的目录。临时副本退出时清理。QwenPaw 两次构建均须通过原有体积预算。
 
 - 用本地 API 替身在飞牛/Miuix、深/浅和 1440/768/390px 共 12 个组合中加载页面。对比概览的 `body` 后代、打开的关于弹窗和外观选项，按标签、ID、类与出现次序核对 35 项计算属性与盒模型（位置、尺寸容差 0.5 CSS px）。关于弹窗取样时，参照页定位到顶部关闭按钮；受测页首次打开和滚动后重开均须自行回到顶部。缺资源、脚本异常、页面未就绪、主题不符、任意差异均非零退出。
 - 另验必需主题变量、唯一挂载根、键盘跳转与焦点、导航留白、320px 触控区、跟随系统、跨标签同步、语言切换、复制失败及异步结果过期。`KIMICODE_BASELINE_HTML` 和 `QWENPAW_BASELINE_HTML` 可追加历史产物与当前锁定版的对照；`COMPARE_SCREENSHOTS` 指定目录保存 390px 候选版截图。
