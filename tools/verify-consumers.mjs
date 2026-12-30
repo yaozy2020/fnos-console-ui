@@ -39,15 +39,14 @@ function checkInstall(web) {
     assert.ok(existsSync(file) && json(file).version === dep.version && installed[key]?.integrity === dep.integrity,
       `${file} 与锁文件不一致，请先 npm ci`)
   }
-  const shared = lock['node_modules/fnos-console-ui']
-  if (shared.version === '0.7.0') {
-    for (const file of readdirSync(join(root, 'src/console'))) {
-      const legacy = join(web, 'src/legacy', file)
-      assert.ok(readFileSync(legacy).equals(readFileSync(join(root, 'src/console', file))), `${legacy} 与共享组件不一致`)
-    }
-  }
+  const key = 'node_modules/fnos-console-ui'
+  const shared = lock[key]
+  assert.ok(shared, `${web} 的锁文件缺少 fnos-console-ui`)
   assert.equal(shared.resolved, pkg.dependencies['fnos-console-ui'])
-  return shared.version
+  assert.match(shared.resolved, /^https:\/\/codeload\.github\.com\/yaozy2020\/fnos-console-ui\/tar\.gz\/[a-f0-9]{40}$/, `${web} 的共享库必须指向固定提交`)
+  assert.match(shared.integrity ?? '', /^sha512-[A-Za-z0-9+/]{86}==$/, `${web} 的共享库缺少有效的 SHA-512 归档校验值`)
+  assert.equal(installed[key]?.resolved, shared.resolved, `${web} 的共享库安装来源与锁文件不一致，请先 npm ci`)
+  return { version: shared.version, resolved: shared.resolved, integrity: shared.integrity }
 }
 
 function build(app, archive) {
@@ -56,10 +55,7 @@ function build(app, archive) {
   const modules = join(web, 'node_modules')
   mkdirSync(modules, { recursive: true })
   for (const name of ['package.json', 'package-lock.json', 'tsconfig.json', 'src', ...app.files]) {
-    cpSync(join(src, name), join(web, name), {
-      recursive: true,
-      filter: path => !archive || (path !== join(src, 'src/legacy') && path !== join(src, 'src/styles/console-legacy.css')),
-    })
+    cpSync(join(src, name), join(web, name), { recursive: true })
   }
   const manifest = join(app.dir, app.manifest)
   const version = readFileSync(manifest, 'utf8').match(/^\s*version\s*=\s*(\S+)\s*$/m)?.[1]
@@ -85,7 +81,7 @@ function build(app, archive) {
 
 function verify(app, archive) {
   const web = join(app.dir, 'web')
-  console.log(`\n${app.name}: ${checkInstall(web)} → ${archive}`)
+  console.log(`\n${app.name}: 锁定版 → ${archive}`)
   run(root, process.execPath, ['tools/check.mjs', '--locales-dir', join(web, 'src/locales')])
   const before = build(app)
   const after = build(app, archive)
@@ -138,6 +134,9 @@ function verify(app, archive) {
 }
 
 try {
+  const [pin, ...others] = apps.map(app => checkInstall(join(app.dir, 'web')))
+  for (const other of others) assert.deepEqual(other, pin, '两端共享库的版本、固定提交或归档校验值不一致')
+  console.log(`两端共享库 ${pin.version} ${pin.resolved} ${pin.integrity}`)
   run(root, 'npm', ['run', 'check'])
   const [pkg] = JSON.parse(execFileSync('npm', ['pack', '--json', '--pack-destination', work], { cwd: root, env }))
   console.log(pkg.filename, pkg.integrity)
