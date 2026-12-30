@@ -361,17 +361,17 @@ button:active,
   border-color: var(--card-border);
   color: var(--text-sub);
 }
-/* 危险操作：填充危险色，文字用 --on-danger 契约 token。
+/* 危险操作：填充 --danger-fill，文字用 --on-danger 契约 token。
    危险动作必须能一眼认出，且与普通主按钮区分开。
-   消费方若不定义 --on-danger，文字色回落到继承色 —— 那是改造前的观感。 */
+   --danger-text 是浅底上的文字色，不能当实心填充：深色主题下它是浅红，
+   配 --on-danger 达不到 4.5:1。填充与悬停都走 --danger-fill，与组件按钮一致。 */
 .btn-danger {
   color: var(--on-danger);
-  background: var(--danger-text);
+  background: var(--danger-fill);
   border: 1px solid transparent;
 }
 .btn-danger:hover:not(:disabled) {
-  background: var(--danger);
-  border-color: var(--danger);
+  filter: brightness(0.94);
 }
 .btn-outline:hover:not(:disabled) {
   background: var(--card-hover);
