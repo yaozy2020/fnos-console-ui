@@ -132,7 +132,10 @@ const server = http.createServer((req, res) => {
     assert.ok(focused.includes('mx-confirm__cancel'), 'focus not on cancel')
     await page.keyboard.press('Escape')
     assert.equal(await page.locator('.mx-dialog__panel').isVisible(), true, 'confirm closed by Esc')
-    await page.locator('.mx-confirm__ok').click()
+    const dangerConfirm = page.locator('.mx-confirm__ok--danger')
+    await dangerConfirm.hover()
+    assert.equal(await dangerConfirm.evaluate(el => getComputedStyle(el).filter), 'brightness(0.94)')
+    await dangerConfirm.click()
     await page.waitForSelector('.mx-dialog__panel', { state: 'hidden', timeout: 3000 })
 
     // 移动端：Miuix 风格下按钮表面 38px、命中区 44px

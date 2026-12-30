@@ -48,7 +48,6 @@ const light = {
   '--brand-icon-bg': '#2563eb',
   '--brand-icon-border': 'rgba(255, 255, 255, 0.2)',
   '--icon-highlight': 'inset 0 1px 0 rgba(255, 255, 255, 0.14)',
-  '--auth-frame-bg': '#ffffff',
   '--terminal-bg': '#0f172a',
   '--terminal-border': '#1e293b',
   '--terminal-text': '#e2e8f0',
@@ -63,9 +62,15 @@ const light = {
   '--miuix-switch-off': 'rgba(0, 0, 0, 0.16)',
   '--miuix-switch-knob': '#ffffff',
   '--miuix-switch-knob-shadow': '0 1px 3px rgba(0, 0, 0, 0.18)',
-  '--miuix-segment-active-bg': 'var(--card-bg)',
-  '--miuix-segment-active-fg': 'var(--text-main)',
-  '--miuix-segment-active-shadow': '0 1px 4px rgba(0, 0, 0, 0.08)',
+  '--glass-tint': 'rgba(255, 255, 255, 0.72)',
+  '--glass-stroke': 'rgba(255, 255, 255, 0.5)',
+  '--glass-blur': '20px',
+  '--on-primary': '#ffffff',
+  '--control-border': '#dfe3e8',
+  '--input-border': '#8a94a2',
+  '--switch-off': '#e5e6eb',
+  '--switch-knob': '#ffffff',
+  '--switch-knob-shadow': '0 1px 3px rgba(0, 0, 0, 0.2)',
 }
 
 const dark = {
@@ -109,7 +114,6 @@ const dark = {
   '--brand-icon-bg': '#2563eb',
   '--brand-icon-border': 'rgba(255, 255, 255, 0.2)',
   '--icon-highlight': 'inset 0 1px 0 rgba(255, 255, 255, 0.14)',
-  '--auth-frame-bg': '#1b1e24',
   '--terminal-bg': '#0b0d11',
   '--terminal-border': '#22262e',
   '--terminal-text': '#e2e8f0',
@@ -124,9 +128,15 @@ const dark = {
   '--miuix-switch-off': 'rgba(255, 255, 255, 0.18)',
   '--miuix-switch-knob': '#ffffff',
   '--miuix-switch-knob-shadow': '0 1px 3px rgba(0, 0, 0, 0.18)',
-  '--miuix-segment-active-bg': '#3a3d44',
-  '--miuix-segment-active-fg': '#ffffff',
-  '--miuix-segment-active-shadow': 'none',
+  '--glass-tint': 'rgba(27, 30, 36, 0.72)',
+  '--glass-stroke': 'rgba(255, 255, 255, 0.12)',
+  '--glass-blur': '20px',
+  '--on-primary': '#0b1220',
+  '--control-border': 'rgba(255, 255, 255, 0.16)',
+  '--input-border': 'rgba(255, 255, 255, 0.36)',
+  '--switch-off': 'rgba(255, 255, 255, 0.22)',
+  '--switch-knob': '#ffffff',
+  '--switch-knob-shadow': '0 1px 3px rgba(0, 0, 0, 0.4)',
 }
 
 const missing = contract.required.filter((t) => !(t in light) || !(t in dark))
@@ -134,9 +144,7 @@ if (missing.length) {
   console.error(`缺少 token: ${missing.join(', ')}`)
   process.exit(1)
 }
-// demo 自己的差异层额外用到的 token（真实项目里同样由项目自己的主题文件提供）
-const DEMO_EXTRA = { light: { '--on-primary': '#ffffff' }, dark: { '--on-primary': '#0b1220' } }
-const allowed = new Set([...contract.required, ...Object.keys(DEMO_EXTRA.light), ...Object.keys(DEMO_EXTRA.dark)])
+const allowed = new Set(contract.required)
 const extra = [...Object.keys(light), ...Object.keys(dark)].filter((t) => !allowed.has(t))
 if (extra.length) {
   console.error(`多余的 token: ${[...new Set(extra)].join(', ')}`)
@@ -147,10 +155,18 @@ const block = (selector, values, comment) =>
   `/* ${comment} */\n${selector} {\n${Object.entries(values).map(([k, v]) => `  ${k}: ${v};`).join('\n')}\n}\n`
 
 const css = `/* demo 专用占位主题：中性灰阶 + 单一强调色，仅用于预览共享层，不代表任何项目的品牌调色板。
-   真实项目的主题文件见各项目 web/src/styles/theme-*.css。 */
+   真实项目的主题文件见各项目 web/src/styles/theme.css。 */
 
-${block(':root', { ...light, ...DEMO_EXTRA.light }, '浅色（默认）')}
-${block('html[data-theme="dark"]', { ...dark, ...DEMO_EXTRA.dark }, '深色')}
-`
-writeFileSync(join(root, 'demo/theme.css'), css)
-console.log(`demo/theme.css: ${contract.required.length} token × 2 套主题（另含 demo 差异层用到的 ${Object.keys(DEMO_EXTRA.light).join(', ')}）`)
+${block(':root', light, '浅色（默认）')}
+${block('html[data-theme="dark"]', dark, '深色')}`
+
+const output = join(root, 'demo/theme.css')
+if (process.argv.includes('--check')) {
+  if (readFileSync(output, 'utf8') !== css) {
+    console.error('demo/theme.css 与生成器不一致，请运行 node tools/gen-demo-theme.mjs')
+    process.exit(1)
+  }
+} else {
+  writeFileSync(output, css)
+}
+console.log(`demo/theme.css: ${contract.required.length} token × 2 套主题`)

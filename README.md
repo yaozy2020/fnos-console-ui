@@ -256,7 +256,7 @@ npm run verify:demo  # 浏览器验证预览页的渲染与交互（支持 PLAYW
 ## 预览
 
 `demo/index.html` 用中性占位调色板（`demo/theme.css`，由 `tools/gen-demo-theme.mjs` 生成）预览两层共享 CSS，
-右上角可切换深浅与风格。
+右上角可切换深浅与风格。修改调色板后运行 `node tools/gen-demo-theme.mjs`，`npm run check` 会校验深浅两套主题与契约和生成结果一致。
 
 `demo/components.html` 是组件预览页：真实渲染每个组件，可以点开关、开弹窗、发提示条。
 `npm run build:demo` 产出到 `dist-demo/`，`npm run verify:demo` 用无头浏览器核对渲染、交互与移动端尺寸。

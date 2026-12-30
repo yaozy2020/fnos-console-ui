@@ -1,10 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import postcss from 'postcss'
 
 const root = join(import.meta.dirname, '..')
+
+test('演示主题可按当前契约重新生成且与仓库文件一致', () => {
+  execFileSync(process.execPath, ['tools/gen-demo-theme.mjs', '--check'], { cwd: root })
+})
 
 test('控制台子入口导出全部组件，触控样式不引入品牌颜色或强制覆盖', () => {
   const dir = join(root, 'src/console')

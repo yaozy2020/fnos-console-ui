@@ -89,8 +89,11 @@ function cancel() {
 .mx-confirm__cancel:hover {
   background: var(--card-hover);
 }
-.mx-confirm__ok:hover {
+.mx-confirm__ok:hover:not(.mx-confirm__ok--danger) {
   filter: brightness(1.08);
+}
+.mx-confirm__ok--danger:hover {
+  filter: brightness(0.94);
 }
 .mx-confirm__cancel:active,
 .mx-confirm__ok:active {

@@ -1,5 +1,5 @@
 /* demo 专用占位主题：中性灰阶 + 单一强调色，仅用于预览共享层，不代表任何项目的品牌调色板。
-   真实项目的主题文件见各项目 web/src/styles/theme-*.css。 */
+   真实项目的主题文件见各项目 web/src/styles/theme.css。 */
 
 /* 浅色（默认） */
 :root {
@@ -43,7 +43,6 @@
   --brand-icon-bg: #2563eb;
   --brand-icon-border: rgba(255, 255, 255, 0.2);
   --icon-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  --auth-frame-bg: #ffffff;
   --terminal-bg: #0f172a;
   --terminal-border: #1e293b;
   --terminal-text: #e2e8f0;
@@ -58,15 +57,10 @@
   --miuix-switch-off: rgba(0, 0, 0, 0.16);
   --miuix-switch-knob: #ffffff;
   --miuix-switch-knob-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
-  /* 玻璃材质：默认关闭，根节点 data-glass="on" 时启用 */
   --glass-tint: rgba(255, 255, 255, 0.72);
   --glass-stroke: rgba(255, 255, 255, 0.5);
   --glass-blur: 20px;
-  --miuix-segment-active-bg: var(--card-bg);
-  --miuix-segment-active-fg: var(--text-main);
-  --miuix-segment-active-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
   --on-primary: #ffffff;
-  /* 飞牛风格层新增：控件描边与拨杆 */
   --control-border: #dfe3e8;
   --input-border: #8a94a2;
   --switch-off: #e5e6eb;
@@ -116,7 +110,6 @@ html[data-theme="dark"] {
   --brand-icon-bg: #2563eb;
   --brand-icon-border: rgba(255, 255, 255, 0.2);
   --icon-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  --auth-frame-bg: #1b1e24;
   --terminal-bg: #0b0d11;
   --terminal-border: #22262e;
   --terminal-text: #e2e8f0;
@@ -134,15 +127,10 @@ html[data-theme="dark"] {
   --glass-tint: rgba(27, 30, 36, 0.72);
   --glass-stroke: rgba(255, 255, 255, 0.12);
   --glass-blur: 20px;
-  --miuix-segment-active-bg: #3a3d44;
-  --miuix-segment-active-fg: #ffffff;
-  --miuix-segment-active-shadow: none;
   --on-primary: #0b1220;
-  /* 飞牛风格层新增：控件描边与拨杆 */
   --control-border: rgba(255, 255, 255, 0.16);
   --input-border: rgba(255, 255, 255, 0.36);
   --switch-off: rgba(255, 255, 255, 0.22);
   --switch-knob: #ffffff;
   --switch-knob-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
-
