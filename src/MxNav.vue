@@ -115,8 +115,8 @@ function onKeydown(event: KeyboardEvent, index: number) {
   border: 1px solid var(--hairline);
   border-radius: var(--r-md);
   background: var(--sidebar-bg);
-  backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
   box-shadow: var(--card-highlight), var(--card-shadow);
 }
 .mx-nav__brand {
@@ -188,7 +188,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
   padding-inline: 6px;
   border-radius: var(--r-full);
   background: var(--primary-soft);
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: var(--fs-caption);
   line-height: 1.5;
 }
@@ -196,8 +196,8 @@ function onKeydown(event: KeyboardEvent, index: number) {
 /* 系统开启"减少透明度"时去掉背景模糊 */
 @media (prefers-reduced-transparency: reduce) {
   .mx-nav {
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
@@ -206,8 +206,8 @@ html[data-ui-style="miuix"] .mx-nav {
   gap: 4px;
   border-color: transparent;
   border-radius: var(--nav-radius);
-  backdrop-filter: blur(25px) saturate(160%);
   -webkit-backdrop-filter: blur(25px) saturate(160%);
+  backdrop-filter: blur(25px) saturate(160%);
 }
 html[data-ui-style="miuix"] .mx-nav__list {
   gap: 4px;
@@ -233,8 +233,8 @@ html[data-ui-style="miuix"] .mx-nav__link {
     border-width: 1px 0 0;
     border-radius: 0;
     background: var(--tabbar-bg);
-    backdrop-filter: blur(24px) saturate(180%);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
     box-shadow: none;
   }
   .mx-nav--auto .mx-nav__brand,
@@ -351,8 +351,8 @@ html[data-ui-style="fnos"] .mx-nav {
   border-radius: 0;
   background: var(--sidebar-bg);
   box-shadow: none;
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 html[data-ui-style="fnos"] .mx-nav__brand {
   flex-direction: row;
@@ -385,8 +385,8 @@ html[data-ui-style="fnos"] .mx-nav__link {
     border-color: var(--card-border);
     background: var(--tabbar-bg);
     box-shadow: none;
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   html[data-ui-style="fnos"] .mx-nav--auto .mx-nav__link,
   html[data-ui-style="fnos"] .mx-nav--bar .mx-nav__link {

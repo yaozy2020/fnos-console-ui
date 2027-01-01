@@ -14,7 +14,7 @@ const apps = [
   },
   {
     name: 'qwenpaw', dir: resolve(process.env.QWENPAW_ROOT || join(root, '../qwenpaw/QwenPaw-for-fnOS')),
-    files: ['build.mjs', 'build-panel.mjs'], manifest: 'manifest',
+    files: ['build.mjs', 'build-panel.mjs', 'backdrop-css.mjs'], manifest: 'manifest',
     testFiles: ['app/ui/config', 'config/resource', 'web/local-paths.mjs'],
     style: 'qwenpaw_ui_style_v1', theme: 'qwenpaw_theme_v2', scope: 'qp',
   },
@@ -87,12 +87,25 @@ function verify(app, archive) {
   const after = build(app, archive)
   const baseline = process.env[`${app.name.toUpperCase()}_BASELINE_HTML`]
   const errors = []
+  const compareEnv = {
+    COMPARE_PREFIX: `/app/${app.name}/`, COMPARE_STYLE_KEY: app.style, COMPARE_THEME_KEY: app.theme,
+    COMPARE_API_SCOPE: app.scope, COMPARE_ORIGIN: `http://${app.name}.test`,
+  }
   if (app.scope === 'qp') {
     for (const dist of [before, after]) {
       try {
         run(app.dir, process.execPath, ['scripts/check-panel-budget.mjs', '--dist', dist, '--json'])
       } catch (error) { errors.push(error) }
     }
+  }
+  // 样式所有权与成品的绝对标准：锁定版和候选版都要过。
+  try {
+    run(root, process.execPath, ['tools/check-consumer-styles.mjs', join(app.dir, 'web/src')])
+  } catch (error) { errors.push(error) }
+  for (const dist of [before, after]) {
+    try {
+      run(root, process.execPath, ['tools/check-absolute.mjs', join(dist, 'index.html'), '--scope', app.scope], compareEnv)
+    } catch (error) { errors.push(error) }
   }
   const pairs = [[join(before, 'index.html'), after]]
   if (baseline) pairs.push([resolve(baseline), before])
@@ -101,8 +114,7 @@ function verify(app, archive) {
     console.log(`${reference} → ${dist}`)
     try {
       run(root, process.execPath, ['tools/compare-computed-styles.mjs', reference, join(dist, 'index.html'), report], {
-        COMPARE_PREFIX: `/app/${app.name}/`, COMPARE_STYLE_KEY: app.style, COMPARE_THEME_KEY: app.theme,
-        COMPARE_API_SCOPE: app.scope, COMPARE_ORIGIN: `http://${app.name}.test`,
+        ...compareEnv,
         COMPARE_SCREENSHOTS: dist === after ? env.COMPARE_SCREENSHOTS : '',
         COMPARE_CONTRACT: join(after, '../node_modules/fnos-console-ui/tokens.contract.json'),
       })

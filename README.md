@@ -1,9 +1,8 @@
 # fnos-console-ui
 
-fnOS 控制台共享 UI 层：品牌中立的**骨架 CSS** + **Miuix 风格层** + 一组 **Vue 3 组件原语**。
+fnOS 控制台共享 UI 层：品牌中立的**骨架 CSS** + **Miuix 风格层** + **飞牛原生风格层** + 一组 **Vue 3 组件原语**。
 
-两个控制台项目（QwenPaw、KimiCode）原先各自手搓了一份 miuix 风格适配，重复且容易漂移。
-本仓库把双方一致的骨架抽成单一来源，颜色与品牌调色板全部留在各项目自己的主题文件里。
+QwenPaw 与 KimiCode 两个管理台原先各自实现了一套 Miuix 风格适配，重复且容易漂移。本仓库把两端一致的骨架、风格层与组件契约收敛为单一来源；颜色与品牌调色板全部留在各项目自己的主题文件里。
 
 ## 分层
 
@@ -50,7 +49,7 @@ fnOS 控制台共享 UI 层：品牌中立的**骨架 CSS** + **Miuix 风格层*
 - **对话框**：两端的「关于」使用基于原生 `<dialog>` 的 `MxAboutDialog`。独立弹窗使用 `MxDialog`（焦点陷阱、Esc、背景点击、滚动锁定、关闭后归还焦点都由组件负责；窄屏为底部抽屉，可从 grabber / 标题区下滑关闭）。
   头部内容用 `#head` 插槽；需要自定义 `aria-labelledby` / `aria-describedby` 时传 `panel-attrs`；
   外部按 class 断言开关状态时加 `keep-mounted`（关闭后保留 DOM、隐藏并去掉 `active` 类）。
-- **玻璃**：默认关闭。在根节点写 `data-glass="on"` 才启用，只作用于 Miuix 的悬浮胶囊底栏与下拉浮层；色层、描边、模糊半径来自 `--glass-tint` / `--glass-stroke` / `--glass-blur`。系统开启"减少透明度"或浏览器不支持背景模糊时自动回退到不透明表面。
+- **玻璃**：默认关闭。在根节点写 `data-glass="on"` 才启用，只作用于 Miuix 的悬浮胶囊底栏与下拉浮层；色层、描边、模糊半径来自 `--glass-tint` / `--glass-stroke` / `--glass-blur`。系统开启「减少透明度」或浏览器不支持背景模糊时自动回退到不透明表面。控制台入口的导航同样默认不透明，只有 `data-glass="on"` 时才加背景模糊；此时主题层要在 `html[data-glass="on"]` 下给 `--sidebar-bg` / `--tabbar-bg` 半透明值，否则模糊没有可见效果。
 - **组件内部不写语义化地标元素**：卡片头与对话框头一律用 `<div>`，不要用 `<header>` / `<footer>`——
   消费方的全局元素规则（如 `header { … }`）会污染组件内部，测试里的 `locator('header')` 也会撞上严格模式。
 - **导航**：两端管理页使用 `MxSectionNav`；应用处理 `select` 事件、路由与焦点恢复，品牌与自定义图标使用插槽。`MxNav` 用于独立的组件预览。
@@ -64,9 +63,12 @@ fnOS 控制台共享 UI 层：品牌中立的**骨架 CSS** + **Miuix 风格层*
 - `required`：消费方必须在**每个主题组合**里都定义（`npm run check` 会核对引用与契约完全一致）；
   其中 `--on-primary` / `--on-danger` 是实心按钮上的前景色，**不要**与 `--primary-text` 混用：
   `--primary-text` 是 `--primary-soft` 底上的文字/图标色；
+  `--primary-fill` 是实心主按钮、分段选中态与确认弹窗主按钮的填充色，必须与 `--on-primary` 达到 4.5:1；
+  `--primary` 留给品牌描边、进度、开关与复选框；
   `--danger-fill` 是实心危险按钮的填充色，必须与 `--on-danger` 达到 4.5:1；
-  `--danger-text` 是浅底上的文字色，不能拿来当实心填充（深色主题下它是浅红，配 `--on-danger` 达不到对比度）；
-- `optional`：`--font-mono` —— 沿用既有写法，无回退且两个消费方当前都未定义，补上会改变渲染，由消费方自行决定。
+  `--danger-text` 是浅底上的文字色，不能拿来当实心填充（深色主题下它是浅红，配 `--on-danger` 达不到对比度）。
+
+当前没有 `optional` token。
 
 `npm run check` 会校验契约与 `css/*.css` 的引用保持一致（不多不少）。
 
@@ -85,12 +87,12 @@ fnOS 控制台共享 UI 层：品牌中立的**骨架 CSS** + **Miuix 风格层*
 | 组件 | 作用 | 关键行为 |
 | --- | --- | --- |
 | `MxSwitch` | 拨动开关 | `v-model`、`role="switch"` + `aria-checked`、键盘可达、弹簧回弹、触控命中区 44px；非 Miuix 风格用基础 token，Miuix 风格用 `--miuix-switch-*` |
-| `MxButton` | 按钮 / 链接按钮 | `primary/secondary/ghost/danger/danger-ghost` × `xs/sm/md/lg`、`loading`、`block`（整行，窄容器允许换行）、`square`（图标按钮 44px 命中区）、`pressed`（分段控件选中态，配合 `aria-pressed`）、按压回弹；传 `href`（可加 `new-window`）渲染为同外观的 `<a>`；窄屏只抬命中区高度到 44px，不抬宽度（避免把同行标题挤成竖排） |
+| `MxButton` | 按钮 / 链接按钮 | `primary/secondary/ghost/danger/danger-ghost` × `xs/sm/md/lg`、`loading`、`block`（整行，窄容器允许换行）、`square`（图标按钮 44px 命中区）、`pressed`（分段控件选中态，配合 `aria-pressed`）、按压回弹；传 `href`（可加 `new-window`）渲染为同外观的 `<a>`，新窗口读屏提示可用 `new-window-label` 覆盖；窄屏只抬命中区高度到 44px，不抬宽度（避免把同行标题挤成竖排） |
 | `MxCard` | 内容卡片 | 标题 / 描述 / 操作 / 页脚插槽，跟随 `--miuix-card-*` 几何；标题行 `flex-wrap`，放不下时操作区换行而不是挤压标题；`icon` 传 SVG path 的 `d`，任意节点用 `icon` 插槽 |
 | `MxField` | 表单字段外壳 | 作用域插槽下发 `id` / `describedBy` / `invalid`，自动关联提示与错误 |
 | `MxInput` | 文本输入 | `v-model`、错误态；触控下 44px + 16px 字号（避免 iOS 聚焦缩放）；`ref.focus()` 可用 |
 | `MxSelect` | 下拉选择 | 原生 `<select>`，保留键盘与移动端系统选择器 |
-| `MxDialog` | 对话框 | 桌面居中 / 窄屏底部抽屉；焦点陷阱（只算可见可聚焦元素）、Esc（`close-on-esc`）、背景点击（`close-on-backdrop`）、滚动锁定、关闭后归还焦点；初始焦点优先 `[data-mx-autofocus]`，其次跳过关闭按钮；`#head` 插槽自定义头部、`panel-attrs` 追加面板属性、`keep-mounted` 保留关闭后的 DOM；窄屏抽屉可从 grabber / 标题区下滑关闭，松手不够远回弹 |
+| `MxDialog` | 对话框 | 桌面居中 / 窄屏底部抽屉；焦点陷阱（只算可见可聚焦元素）、Esc（`close-on-esc`）、背景点击（`close-on-backdrop`）、滚动锁定、关闭后归还焦点；初始焦点优先 `[data-mx-autofocus]`，其次跳过关闭按钮；关闭按钮 `aria-label` 用 `close-label` 传入（默认「关闭」）；`#head` 插槽自定义头部、`panel-attrs` 追加面板属性、`keep-mounted` 保留关闭后的 DOM（不带 `active` 类）；窄屏抽屉可从 grabber / 标题区下滑关闭，松手不够远回弹 |
 | `MxAboutDialog` | 控制台关于弹窗 | `open()` / `close()`；版本、链接、FAQ 与复制文案由应用传入，`#runtime` 插槽展示运行信息。打开时聚焦顶部关闭按钮，复制反馈在弹窗内播报，异步结果仅对当前打开的本次复制生效 |
 | `MxPreferenceGroup` | 主题、风格和语言 | `options`、`active` 与 `select` 控制选择。默认原生单选卡片；传入 `buttons: { groupId, labelId }` 则为带 `aria-pressed` 的按钮组 |
 | `MxSectionNav` | 管理页分区导航 | `active` 标记当前链接，`select` 传递分区 ID 和原始事件，`brand` / `icon` 插槽保留业务差异，窄屏用 `shortLabel`，无障碍名称保留长标签 |
@@ -106,6 +108,8 @@ fnOS 控制台共享 UI 层：品牌中立的**骨架 CSS** + **Miuix 风格层*
 | `MxConfirmDialog` | 确认弹窗 | 危险或不可逆操作；初始焦点落在取消键，Esc 与背景点击不关闭，确认动作由 `#confirm` 或默认按钮触发 |
 | `MxLogList` | 日志行列表 | 逐行渲染并按 `info` / `warn` / `error` / `success` 着色，`keyword` 命中片段高亮；日志获取、过滤与滚动跟随仍由消费方负责 |
 | `MxToolbar` | 页头工具条 | 标题 / 说明 / 操作区；窄屏时操作区换行，消费方不用为每个断点重写布局；`icon` 同 `MxCard` |
+
+> **共享组件的内置中文默认值**：组件本身不绑定业务词典，部分默认文案是中文——`MxConfirmDialog` 的 `confirmLabel="确认"` / `cancelLabel="取消"`、`MxDialog` 的 `closeLabel="关闭"`、`MxLogList` 的 `emptyText="暂无记录"`、`MxNav` 的 `ariaLabel="主导航"`、`MxButton` 的 `newWindowLabel="（在新标签页打开）"`。英文界面必须显式传入对应 props（`MxDialog` 的 `title`、按钮文本和 `MxEmpty` 插槽本就由调用方提供）；根入口代码示例中的中文标签也只是示例值。
 
 ```vue
 <script setup lang="ts">
@@ -133,7 +137,7 @@ const autostart = ref(false)
 交互契约（所有组件共同遵守）：
 
 - 触控设备（`pointer: coarse`）命中区不小于 44px，视觉尺寸不变；
-- 焦点可见：`:focus-visible` 用 `--primary` 描边；
+- 焦点可见：`:focus-visible` 用 `--primary-text` 描边（组件内部用 `--primary`）；
 - 键盘可达：开关 Space/Enter、`MxSectionNav` 原生链接 Tab/Enter、`MxNav` 方向键、对话框 Tab 陷阱 + Esc；
 - 动效统一走 `--dur-fast` / `--dur-med` + `--ease-out`，`prefers-reduced-motion` 下收敛；
 - 移动端安全区：底部导航与抽屉使用 `env(safe-area-inset-*)`。
@@ -146,6 +150,8 @@ const autostart = ref(false)
 
 这套尺寸沿用 KimiCode-for-fnOS 1.3.0 已验证的做法。两个消费方都要用同一套规则，
 否则同一个按钮在两个应用里会差几像素。
+
+飞牛风格的 34px 按钮高度只作用于 ≥769px；窄屏下 `button` 与 `a.btn` 都由 `base.css` 抬到 44px。
 
 ## 主题与多语言
 
@@ -206,18 +212,9 @@ polling.destroy()
 - 刷新抛错只记日志，不中断轮询。
 - `isHidden` 与 `onError` 可覆盖，测试里可注入假的时钟与隐藏状态。
 
-### 为什么没有 MiBus
+### 为什么不引入全局事件总线（MiBus）
 
-交接时列过一项「MiBus 事件总线」，实际调研后没有做：
-
-- QwenPaw 的跨组件通信是 `provide` / `inject`（`panelKey` + `usePanel()`），
-  单向下发，没有广播场景。
-- KimiCode 的跨组件通信是标准的 props / emit，父子之间单向。
-- 两个应用都没有"任意两层之间互相通知"的需求，加一个全局总线只会把
-  隐式依赖写得更散。
-
-真出现跨层广播的需求时再引入，且优先考虑 Vue 的 provide / inject ——
-它有明确的依赖方向，比全局总线好追。
+早期交接曾评估过「MiBus」全局事件总线，但未引入：QwenPaw 用 `provide` / `inject`（`panelKey` + `usePanel()`）做单向下发，KimiCode 用标准 props / emit 在父子间传递，两端都没有跨层级广播需求。引入全局总线会让依赖方向变得隐式；将来确有跨层广播场景时，也优先复用 Vue 自带的 `provide` / `inject` 或显式状态模块。
 
 ### 与 miuix-vue 的关系
 
@@ -230,15 +227,17 @@ token 体系、动效曲线和组件命名可以参考。本仓库面向 fnOS �
 ## 自检
 
 ```bash
-npm install
-npm run check        # 八条不变量与 CSS 边界检查（词典对齐为条件检查）
+npm ci
+npm run check        # 九条不变量与 CSS 边界检查（词典对齐为条件检查）
 npm run typecheck    # vue-tsc --noEmit（组件与模块自身）
 npm test             # 单元测试 + 可选的 QwenPaw 行为对照（通过 QWENPAW_WEB_SRC 指定）
 npm run build:demo   # 构建组件预览页
 npm run verify:demo  # 浏览器验证预览页的渲染与交互（支持 PLAYWRIGHT_MODULE / CHROMIUM_PATH）
+node tools/check-consumer-styles.mjs <消费方 web/src>                # 样式所有权：除 theme.css 外无颜色字面量、无未定义 token 的硬编码回退
+node tools/check-absolute.mjs <消费方 dist/index.html> --scope kc|qp # 成品绝对标准：首帧定题、color-scheme、对比度、触控命中区、横向溢出、标准 backdrop-filter
 ```
 
-`tools/check.mjs` 守卫八条不变量：
+`tools/check.mjs` 守卫九条不变量：
 
 1. `css/*.css` 与 `src/*.vue` 的样式不含颜色字面量（`url(data:...)` 里的图标除外）；
 2. `!important` 只允许出现在 `css/base.css` 的 `[hidden]` 与 `@media (prefers-reduced-motion)` 里，组件样式一律不许用；
@@ -247,7 +246,8 @@ npm run verify:demo  # 浏览器验证预览页的渲染与交互（支持 PLAYW
 5. `package.json` 的 `exports` / `files` 指向的文件真实存在；
 6. `src/index.ts` 的导出面与 `src/*.vue` 一一对应——少导出或多导出都会被查出来；
 7. 词典键对齐（条件检查）：共享层本身不承载业务词典，默认运行会显式报告 `locales: skipped`；仅当存在 `src/locales/{zh-CN,en}.ts` 或显式传入 `--locales-dir` / `CHECK_LOCALES_DIR` 时校验中英文键一致（缺单边或显式目录缺失即报错）；
-8. 两套风格层（`css/miuix.css`、`css/fnos.css`）不得声明同名选择器，防止切换风格时同时命中两套规则。
+8. 两套风格层（`css/miuix.css`、`css/fnos.css`）不得声明同名选择器，防止切换风格时同时命中两套规则；
+9. 每条标准 `backdrop-filter` 声明都紧跟在同值的 `-webkit-backdrop-filter` 之后——Lightning CSS 等压缩器把两者当同一属性、只保留靠后的一条，标准声明写在前面会被裁掉。
 
 `test/parity-qwenpaw.test.mjs` 把共享实现与 QwenPaw 已验证的实现放在同一组输入下比对（可通过 `QWENPAW_WEB_SRC` 指定 QwenPaw 的 `web/src` 目录，未设置时默认探测同级 `../QwenPaw-for-fnOS/web/src`；路径不存在时显式 skip 并打印原因）。
 
@@ -276,10 +276,11 @@ QWENPAW_ROOT=/path/to/QwenPaw-for-fnOS \
 COMPARE_CHROMIUM=/path/to/chromium npm run verify:consumers
 ```
 
-默认目录分别为 `../KimiCode-for-fnOS` 和 `../qwenpaw/QwenPaw-for-fnOS`。`verify:consumers` 先核对两端的依赖清单、锁文件与安装记录，确认两端共享库的版本、固定提交和归档校验值一致，再检查共享层并执行一次 `npm pack`。每个应用检查词典后，分别用锁定包和解包后的本地候选包执行类型检查、生产构建。其余依赖链接到各应用已安装的目录。临时副本退出时清理。QwenPaw 两次构建均须通过原有体积预算。
+未设置环境变量时，脚本默认探测相对本仓库的 `../KimiCode-for-fnOS` 与 `../qwenpaw/QwenPaw-for-fnOS`。在当前 fnOS 工作区目录结构下，直接在**工作区根目录**执行 `./fpk run ui npm run verify:consumers` 即可（`fpk run` 会自动注入正确的 `KIMICODE_ROOT` 与 `QWENPAW_ROOT`）；独立摆放三仓或目录不同时，显式设置这两个环境变量。`verify:consumers` 先核对两端的依赖清单、锁文件与安装记录，确认两端共享库的版本、固定提交和归档校验值一致，再检查共享层并执行一次 `npm pack`。每个应用检查词典后，分别用锁定包和解包后的本地候选包执行类型检查、生产构建。其余依赖链接到各应用已安装的目录。临时副本退出时清理。QwenPaw 两次构建均须通过原有体积预算。
 
 - 用本地 API 替身在飞牛/Miuix、深/浅和 1440/768/390px 共 12 个组合中加载页面。对比概览的 `body` 后代、打开的关于弹窗和外观选项，按标签、ID、类与出现次序核对 35 项计算属性与盒模型（位置、尺寸容差 0.5 CSS px）。关于弹窗取样时，参照页定位到顶部关闭按钮；受测页首次打开和滚动后重开均须自行回到顶部。缺资源、脚本异常、页面未就绪、主题不符、任意差异均非零退出。
 - 另验必需主题变量、唯一挂载根、键盘跳转与焦点、导航留白、320px 触控区、跟随系统、跨标签同步、语言切换、复制失败及异步结果过期。`KIMICODE_BASELINE_HTML` 和 `QWENPAW_BASELINE_HTML` 可追加历史产物与当前锁定版的对照；`COMPARE_SCREENSHOTS` 指定目录保存 390px 候选版截图。
+- 锁定版与候选版还要各自通过两项绝对检查：`tools/check-absolute.mjs`（首帧已定题、根节点 `color-scheme` 跟随主题、文本对比度 ≥ 4.5:1、粗指针命中区 ≥ 44px、无横向溢出、成品 CSS 里每条前缀模糊声明后都有标准声明）和 `tools/check-consumer-styles.mjs`（除 `styles/theme.css` 外无颜色字面量、无未定义 token 的硬编码回退）。
 - `npm run verify:consumers -- --with-tests` 还会在锁定版与候选版副本中分别运行两端 `web/test/*.test.mjs`，含 QwenPaw 严格模式浏览器测试。指定 `COMPARE_CHROMIUM` 可共用同一浏览器。
 
 ### 计算样式对比怎么跑
@@ -322,7 +323,7 @@ node tools/extract-local-layer.mjs --shared-dir <参照版本目录> <消费方�
 ```
 
 - `--shared-dir` 指向**消费方当时钉住的那个共享层版本**（内含 `css/base.css`、
-  `css/fnos.css`、`css/miuix.css`）。判定"消费方的声明当时是否生效"必须以
+  `css/fnos.css`、`css/miuix.css`）。判定「消费方的声明当时是否生效」必须以
   那个版本为准：共享层后来新增的同名选择器在改造前并不存在，拿最新版做参照
   会把原本生效的本地声明当成死规则删掉。
 - 多个输入文件按给定顺序合并，层叠语义与页面里的引入顺序一致。

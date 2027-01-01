@@ -79,7 +79,7 @@ function cancel() {
   color: var(--text-main);
 }
 .mx-confirm__ok {
-  background: var(--primary);
+  background: var(--primary-fill);
   color: var(--on-primary);
 }
 .mx-confirm__ok--danger {

@@ -71,3 +71,11 @@ html[data-ui-style="miuix"] .brand-info h1 {
     background: var(--card-bg);
   }
 }
+/* 系统开启「减少透明度」时玻璃导航回退到不透明表面 */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-ui-style="miuix"][data-glass="on"] .section-nav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--card-bg);
+  }
+}

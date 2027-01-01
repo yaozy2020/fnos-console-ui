@@ -129,8 +129,8 @@ function toastStyle(id: number): Record<string, string> | undefined {
   font-size: var(--fs-subtitle);
   font-weight: 500;
   box-shadow: var(--card-highlight), var(--shadow-pop);
-  backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   overflow-wrap: anywhere;
   pointer-events: auto;
   /* 横向手势归组件，纵向滚动仍交给浏览器 */
@@ -159,7 +159,7 @@ function toastStyle(id: number): Record<string, string> | undefined {
   border: 0;
   border-radius: var(--r-sm);
   background: transparent;
-  color: var(--primary);
+  color: var(--primary-text);
   font: inherit;
   font-size: var(--fs-footnote1);
   cursor: pointer;
@@ -200,8 +200,8 @@ function toastStyle(id: number): Record<string, string> | undefined {
 /* 系统开启"减少透明度"时去掉背景模糊，底色保持不透明 */
 @media (prefers-reduced-transparency: reduce) {
   .mx-toast {
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 

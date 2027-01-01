@@ -40,6 +40,7 @@
     "--primary",
     "--primary-border",
     "--primary-hover",
+    "--primary-fill",
     "--primary-soft",
     "--primary-text",
     "--scrollbar-thumb",
@@ -65,10 +66,8 @@
     "--warning-bg",
     "--warning-border"
   ],
-  "optional": [
-    "--font-mono"
-  ],
+  "optional": [],
   "notes": {
-    "--font-mono": "共享层沿用既有写法：var(--font-mono) 无回退且当前两个消费方都未定义它（计算值回落到继承）。补上定义会改变渲染，因此不列为必需，由消费方自行决定。"
+    "--primary-fill": "实心主按钮、分段选中态与确认弹窗主按钮的填充色，必须与 --on-primary 达到 4.5:1；--primary 保留给品牌描边、进度、开关与复选框。"
   }
 }

@@ -15,7 +15,9 @@ const props = withDefaults(defineProps<{
   closeOnEsc?: boolean
   hideClose?: boolean
   ariaLabel?: string
-  /** 关闭后保留 DOM（v-show 隐藏）并带上 active 类，便于外部按 class 断言开关状态。 */
+  /** 关闭按钮 aria-label，默认中文，英文界面传入翻译 */
+  closeLabel?: string
+  /** 关闭后保留 DOM（v-show 隐藏）并去掉 active 类，便于外部按 class 或可见性断言开关状态。 */
   keepMounted?: boolean
   /** 追加到面板上的属性（消费方需要自定义 aria-labelledby / aria-describedby 时使用）。 */
   panelAttrs?: Record<string, string>
@@ -25,6 +27,7 @@ const props = withDefaults(defineProps<{
   closeOnBackdrop: true,
   closeOnEsc: true,
   hideClose: false,
+  closeLabel: '关闭',
   keepMounted: false,
 })
 
@@ -218,7 +221,7 @@ onBeforeUnmount(() => {
         <div v-if="title || !hideClose || $slots.head" class="mx-dialog__head">
           <slot name="head">
             <h2 v-if="title" :id="titleId" class="mx-dialog__title">{{ title }}</h2>
-            <button v-if="!hideClose" type="button" class="mx-dialog__close" aria-label="关闭" @click="close">×</button>
+            <button v-if="!hideClose" type="button" class="mx-dialog__close" :aria-label="closeLabel" @click="close">×</button>
           </slot>
         </div>
         <div class="mx-dialog__body">

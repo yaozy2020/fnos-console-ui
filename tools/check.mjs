@@ -11,6 +11,8 @@
 //      或显式传入 --locales-dir / CHECK_LOCALES_DIR 时执行；只存在单边或显式目录缺失则报错，
 //      默认仓库下不存在时显式报告 skipped，不静默忽略
 //   8. 两套风格层（css/miuix.css、css/fnos.css）不得声明同名选择器，避免切换风格时同时命中
+//   9. 每条标准 backdrop-filter 声明之前必须紧邻同值的 -webkit-backdrop-filter：部分 CSS 压缩器
+//      （Lightning CSS）把两者当同一属性、只保留靠后的一条，标准声明写在前面会被裁掉
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -237,7 +239,30 @@ if (styleA && styleB) {
   }
 }
 
-console.log(`checked: ${CSS_FILES.join(', ')}, ${componentFiles.length} component(s), 8 invariants`)
+// 9. backdrop-filter 声明顺序：标准声明必须紧跟在同值的前缀声明之后
+function checkBackdropOrder(ast, rel) {
+  ast.walkRules((rule) => {
+    const decls = rule.nodes.filter((node) => node.type === 'decl')
+    decls.forEach((decl, index) => {
+      if (decl.prop !== 'backdrop-filter') return
+      const previous = decls[index - 1]
+      if (!previous || previous.prop !== '-webkit-backdrop-filter' || previous.value.trim() !== decl.value.trim()) {
+        problems.push(`${rel}: backdrop-filter 必须紧跟在同值 -webkit-backdrop-filter 之后 —— ${rule.selector} { ${decl.prop}: ${decl.value} }`)
+      }
+    })
+  })
+}
+for (const rel of readdirSync(join(root, 'css')).filter((name) => name.endsWith('.css')).map((name) => `css/${name}`)) {
+  checkBackdropOrder(postcss.parse(readFileSync(join(root, rel), 'utf8'), { from: rel }), rel)
+}
+for (const name of componentFiles) {
+  const rel = `${COMPONENT_DIR}/${name}`
+  for (const block of readFileSync(join(root, rel), 'utf8').matchAll(STYLE_BLOCK)) {
+    checkBackdropOrder(postcss.parse(block[1], { from: rel }), rel)
+  }
+}
+
+console.log(`checked: ${CSS_FILES.join(', ')}, ${componentFiles.length} component(s), 9 invariants`)
 console.log(`tokens: ${defined.size} defined in shared, ${needed.size} required/optional from theme`)
 console.log(`locales: ${localesStatus}`)
 for (const w of warnings) console.log(`  ~ ${w}`)

@@ -21,6 +21,8 @@ withDefaults(defineProps<{
   ariaLabel?: string
   href?: string
   newWindow?: boolean
+  /** newWindow 为 true 时读屏补充提示，默认中文，英文界面传入翻译 */
+  newWindowLabel?: string
 }>(), {
   variant: 'primary',
   size: 'md',
@@ -31,6 +33,7 @@ withDefaults(defineProps<{
   pressed: false,
   disabled: false,
   newWindow: false,
+  newWindowLabel: '（在新标签页打开）',
 })
 </script>
 
@@ -49,7 +52,7 @@ withDefaults(defineProps<{
   >
     <MxSpinner v-if="loading" :size="size === 'xs' || size === 'sm' ? 14 : 16" />
     <span class="mx-btn__content"><slot /></span>
-    <span v-if="href && newWindow" class="sr-only">（在新标签页打开）</span>
+    <span v-if="href && newWindow" class="sr-only">{{ newWindowLabel }}</span>
   </component>
 </template>
 
@@ -98,7 +101,7 @@ withDefaults(defineProps<{
   font-size: var(--fs-title4);
 }
 .mx-btn--primary {
-  background: var(--primary);
+  background: var(--primary-fill);
   color: var(--on-primary);
   box-shadow: var(--control-shadow);
 }
@@ -115,7 +118,7 @@ withDefaults(defineProps<{
 }
 .mx-btn--ghost {
   background: transparent;
-  color: var(--primary);
+  color: var(--primary-text);
 }
 .mx-btn--ghost:hover:not(:disabled) {
   background: var(--primary-soft);
@@ -257,7 +260,7 @@ html[data-ui-style="fnos"] .mx-btn--secondary:hover:not(:disabled) {
   border-color: var(--text-muted);
 }
 html[data-ui-style="fnos"] .mx-btn.is-pressed {
-  background: var(--primary);
+  background: var(--primary-fill);
   color: var(--on-primary);
 }
 </style>
